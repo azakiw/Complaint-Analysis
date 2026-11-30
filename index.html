@@ -35,7 +35,7 @@
 <section id="tab-data" class="tabpage">
 <div class="pageintro"><div><div class="eyebrow">APPLICATION / DATA SESSION</div><h2>Bad Data Experience</h2><p>Bad data hanya dihitung dari SQI 1 dan SQI 2. Trend menampilkan nilai SQI terhadap waktu.</p></div><span class="tag amber">SQI 1–2</span></div>
 <div class="chartgrid"><article class="panel"><div class="paneltitle">SQI distribution <small>All Assistance Quality records</small></div><div class="chartbox"><canvas id="sqiChart"></canvas></div></article><article class="panel"><div class="paneltitle">Bad transaction by application <small>SQI 1–2</small></div><div class="chartbox"><canvas id="appChart"></canvas></div></article></div>
-<article class="panel"><div class="paneltitle">SQI trend <small>X axis: SQI value · Y axis: time</small></div><div class="chartbox"><canvas id="sqiTrendChart"></canvas></div></article>
+<article class="panel"><div class="paneltitle">SQI trend <small>X axis: Date & time · Y axis: SQI value</small></div><div class="chartbox"><canvas id="sqiTrendChart"></canvas></div></article>
 <div class="pageintro" style="margin-top:26px"><div><div class="eyebrow">BAD DATA / RADIO & DEVICE PROFILE</div><h2>Traffic, latency, RAT & device trends</h2><p>Analisa berdasarkan raw Assistance Quality Detail. RTT Client/Server mengecualikan DNS_Other/DNS; traffic diringkas per time bucket.</p></div></div>
 <div class="enhancement-grid">
 <article class="panel"><div class="paneltitle">Total traffic trend <small>KB per time bucket</small></div><div class="chartbox"><canvas id="trafficTrendChart"></canvas></div></article>
@@ -388,20 +388,20 @@ function renderSqiTrend(rows){
  const keys=Object.keys(rows[0]||{});
  const sqiKey=keys.find(k=>norm(k)==="sqi")||keys.find(k=>norm(k).includes("sqi"))||null;
  const timeKey=keys.find(k=>norm(k)==="starttime")||keys.find(k=>norm(k).includes("starttime"))||keys.find(k=>norm(k).includes("eventtime"))||keys.find(k=>norm(k).includes("timestamp"))||null;
- const parse=v=>{if(v===null||v===undefined||String(v).trim()===""||/^n\/?a$/i.test(String(v).trim()))return null;const n=Number(String(v).trim().replace(/,/g,"."));return Number.isFinite(n)?n:null};
- const points=rows.map(r=>({sqi:parse(sqiKey?r[sqiKey]:null),time:String(timeKey?val(r,timeKey):"")})).filter(x=>x.sqi!==null&&x.sqi>=1&&x.sqi<=5&&x.time&&x.time!=="—").sort((a,b)=>a.time.localeCompare(b.time));
+ const parseSqi=v=>{if(v===null||v===undefined||String(v).trim()===""||/^n\/?a$/i.test(String(v).trim()))return null;const n=Number(String(v).trim().replace(/,/g,"."));return Number.isFinite(n)?n:null};
+ const parseTime=v=>{if(v===null||v===undefined||String(v).trim()===""||String(v)==="—")return null;let d=new Date(v);if(!Number.isFinite(d.getTime())){const m=String(v).match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/);if(m)d=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0));}return Number.isFinite(d.getTime())?d.getTime():null};
+ const points=rows.map(r=>({sqi:parseSqi(sqiKey?r[sqiKey]:null),timeRaw:timeKey?val(r,timeKey):null})).map(x=>({...x,ts:parseTime(x.timeRaw)})).filter(x=>x.sqi!==null&&x.sqi>=1&&x.sqi<=5&&x.ts!==null).sort((a,b)=>a.ts-b.ts);
  const el=$("sqiTrendChart");if(!el)return;
  el.style.display="block";
  const box=el.parentElement;if(box){const msg=box.querySelector(".chart-empty-state");if(msg)msg.remove()}
  const old=Chart.getChart(el);if(old)old.destroy();delete state.charts.sqiTrendChart;
- if(!points.length){if(box){let msg=box.querySelector(".chart-empty-state");if(!msg){msg=document.createElement("div");msg.className="chart-empty-state";box.appendChild(msg)}msg.textContent="SQI Trend: 0 data valid. SQI field: "+(sqiKey||"not found")+"; time field: "+(timeKey||"not found")+"."}return}
- const times=points.map(x=>dateShort(x.time));
+ const showMessage=message=>{if(!box)return;let msg=box.querySelector(".chart-empty-state");if(!msg){msg=document.createElement("div");msg.className="chart-empty-state";msg.style.cssText="min-height:180px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#64748b;font-size:13px";box.appendChild(msg)}msg.textContent=message};
+ if(!points.length){showMessage("SQI Trend: tidak ada pasangan SQI numerik (1–5) dan Start Time yang valid. Field SQI: "+(sqiKey||"tidak ditemukan")+"; field waktu: "+(timeKey||"tidak ditemukan")+".");return}
  try{
-  state.charts.sqiTrendChart=new Chart(el,{type:"scatter",data:{datasets:[{label:"SQI",data:points.map((x,i)=>({x:x.sqi,y:i})),backgroundColor:points.map(x=>x.sqi<=2?"#ff727c":x.sqi===3?"#ffbd5c":"#54d6a0"),borderColor:"#0b8795",pointRadius:3,pointHoverRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>"SQI "+c.parsed.x+" · Time "+(times[Math.round(c.parsed.y)]||"")}}},scales:{x:{type:"linear",min:1,max:5,title:{display:true,text:"SQI value",color:"#64748b"},ticks:{stepSize:1,color:"#64748b"}},y:{type:"linear",reverse:true,min:0,max:Math.max(1,points.length-1),title:{display:true,text:"Time",color:"#64748b"},ticks:{color:"#64748b",maxTicksLimit:12,callback:v=>times[Math.round(v)]||""}}}}});
-  if(box){let note=box.querySelector(".sqi-chart-count");if(!note){note=document.createElement("div");note.className="sqi-chart-count";note.style.cssText="font-size:11px;color:#64748b;text-align:right;padding:0 8px 6px";box.appendChild(note)}note.textContent=points.length.toLocaleString("id-ID")+" valid SQI records · numeric values 1–5";}
- }catch(e){if(box){let msg=box.querySelector(".chart-empty-state");if(!msg){msg=document.createElement("div");msg.className="chart-empty-state";box.appendChild(msg)}msg.textContent="SQI Trend gagal dirender: "+String(e&&e.message||e)}console.error("SQI trend render error",e)}
+  state.charts.sqiTrendChart=new Chart(el,{type:"scatter",data:{datasets:[{label:"SQI value",data:points.map(x=>({x:x.ts,y:x.sqi})),backgroundColor:points.map(x=>x.sqi<=2?"#ff727c":x.sqi===3?"#ffbd5c":"#54d6a0"),borderColor:"#0b8795",pointRadius:2.5,pointHoverRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>"Date & time: "+new Date(c.parsed.x).toLocaleString("id-ID")+" · SQI: "+c.parsed.y}}},scales:{x:{type:"linear",title:{display:true,text:"Date & time",color:"#64748b"},ticks:{color:"#64748b",maxTicksLimit:10,callback:v=>new Date(v).toLocaleString("sv-SE").replace("T"," ")},grid:{color:"#e2e8f0"}},y:{type:"linear",min:1,max:5,title:{display:true,text:"SQI value",color:"#64748b"},ticks:{stepSize:1,color:"#64748b"},grid:{color:"#e2e8f0"}}}}});
+  if(box){let note=box.querySelector(".sqi-chart-count");if(!note){note=document.createElement("div");note.className="sqi-chart-count";note.style.cssText="font-size:11px;color:#64748b;text-align:right;padding:0 8px 6px";box.appendChild(note)}note.textContent=points.length.toLocaleString("id-ID")+" valid SQI records · X: Date & time · Y: SQI value";}
+ }catch(e){showMessage("SQI Trend gagal dirender: "+String(e&&e.message||e));console.error("SQI trend render error",e)}
 }
-
 function renderAll(d){
 destroyCharts();
 const {aq,ps,uf,bad,badVoip=[],badGroups,waBad,lost,attach,mobility,period}=d;
