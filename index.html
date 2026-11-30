@@ -28,7 +28,7 @@
 <div class="location-ref"><div><b>Site location reference</b><small>Upload Location SITE.csv satu kali. Data akan disimpan di browser ini dan dipakai untuk semua analisa berikutnya.</small></div><label class="ref-upload" for="locationFile">＋ Upload Location SITE.csv<input id="locationFile" type="file" class="ref-file-input" accept=".csv"></label><span id="locationStatus" class="refstatus">Reference belum dimuat</span></div><div class="action-row"><div id="uploadStatus" class="status">Pilih ketiga file untuk mengaktifkan analisa.</div><button id="analyzeBtn" disabled><span>▶</span> ANALYZE COMPLAINT</button></div>
 <div class="progress" id="progress"><i></i></div>
 </section>
-<section id="results" class="results hidden"><article id="standaloneFileSummary" class="panel hidden"></article><article id="standaloneFileSummary" class="panel hidden"></article>
+<section id="results" class="results hidden"><article id="standaloneFileSummary" class="panel hidden"></article>
 <div class="section-head result-head"><div><div class="eyebrow">02 / INVESTIGATION RESULTS</div><h2>Complaint overview</h2></div><div id="periodLabel" class="period">Menunggu analisa</div></div>
 <div class="kpi-grid" id="kpiGrid"></div>
 <nav class="tabs"><button class="tab active" data-tab="data" onclick="window.__telecomShowTab('data')">01&nbsp; Bad Data</button><button class="tab" data-tab="voip" onclick="window.__telecomShowTab('voip')">02&nbsp; WhatsApp VoIP</button><button class="tab" data-tab="signal" onclick="window.__telecomShowTab('signal')">03&nbsp; Bad Signal</button></nav>
@@ -358,6 +358,9 @@ function renderStandaloneFileAnalysis(x){
  window.__telecomLastAnalysis={aq:x.aq,ps:x.ps,uf:x.uf,standalone:true,loaded:x.loaded};window.dispatchEvent(new Event("telecom:analysis-rendered"));
 }
 function renderBadDataEnhancements(rows){
+ const chartIds=["trafficTrendChart","clientRttTrendChart","serverRttTrendChart","ratDistributionChart","qciProtocolChart","identityTrendChart"];
+ chartIds.forEach(id=>{const matches=document.querySelectorAll('[id="'+id+'"]');for(let i=1;i<matches.length;i++){const node=matches[i].closest("article.panel")||matches[i];node.remove()}});
+ const grids=[...document.querySelectorAll(".enhancement-grid")];grids.slice(1).forEach(g=>{if(chartIds.some(id=>g.querySelector("#"+id)))g.remove()});
  const norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
  const keys=Object.keys(rows[0]||{}),find=tests=>keys.find(k=>tests.every(t=>norm(k).includes(t)))||null;
  const timeKey=find(["starttime"])||find(["eventtime"])||find(["timestamp"])||find(["time"]);
