@@ -333,6 +333,17 @@ function renderRttStandalone(d){
  window.__telecomRttDebug={aqRows:aq.length,clientKey,serverKey,validClient:validC.length,validServer:validS.length,highClient:highC.length,highServer:highS.length,highUnique:high.length,dnsExcluded:aq.length-base.length};
 }
 
+function analyzeRtt(aq){
+ const rows=Array.isArray(aq)?aq:[],keys=Object.keys(rows[0]||{}),norm=k=>String(k||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+ const clientKey=keys.find(k=>norm(k)==="clientsideroundtriptimems")||keys.find(k=>norm(k).includes("client")&&norm(k).includes("roundtrip"))||keys.find(k=>norm(k).includes("client")&&norm(k).includes("rtt"))||null;
+ const serverKey=keys.find(k=>norm(k)==="serversideroundtriptimems")||keys.find(k=>norm(k).includes("server")&&norm(k).includes("roundtrip"))||keys.find(k=>norm(k).includes("server")&&norm(k).includes("rtt"))||null;
+ const parse=v=>{if(v===null||v===undefined)return null;let z=String(v).trim().replace(/\s/g,"");if(!z||/^[-–—]+$/.test(z))return null;if(z.includes(",")&&z.includes("."))z=z.replace(/,/g,"");else if(z.includes(","))z=z.replace(",",".");const n=Number(z);return Number.isFinite(n)?n:null};
+ const isDns=r=>/dns/i.test(String(r["Transaction Type"]??""))||/dns[_\s-]*other/i.test(String(r["APP Name"]??""))||/^dns$/i.test(String(r["APP Name"]??"").trim());
+ const base=rows.filter(r=>!isDns(r)),parsed=base.map(row=>({row,client:clientKey?parse(row[clientKey]):null,server:serverKey?parse(row[serverKey]):null}));
+ const highClientRows=parsed.filter(x=>x.client!==null&&x.client>100),highServerRows=parsed.filter(x=>x.server!==null&&x.server>100),highRows=parsed.filter(x=>(x.client!==null&&x.client>100)||(x.server!==null&&x.server>100));
+ const clients=parsed.map(x=>x.client).filter(v=>v!==null),servers=parsed.map(x=>x.server).filter(v=>v!==null);
+ return {clientKey,serverKey,baseCount:base.length,dnsExcluded:rows.length-base.length,validClient:clients.length,validServer:servers.length,highClient:highClientRows.length,highServer:highServerRows.length,highRows,highClientRows,highServerRows,maxClient:clients.length?Math.max(...clients):0,maxServer:servers.length?Math.max(...servers):0};
+}
 function renderStandaloneFileAnalysis(x){
  destroyCharts();$("results").classList.remove("hidden");$("periodLabel").textContent="Analisa mandiri · "+x.loaded.join(" + ");
  const box=$("standaloneFileSummary");if(box){box.classList.remove("hidden");const cards=[];
