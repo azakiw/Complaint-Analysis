@@ -388,7 +388,7 @@ function renderSqiTrend(rows){
  const keys=Object.keys(rows[0]||{});
  const sqiKey=keys.find(k=>norm(k)==="sqi")||keys.find(k=>norm(k).includes("sqi"))||null;
  const timeKey=keys.find(k=>norm(k)==="starttime")||keys.find(k=>norm(k).includes("starttime"))||keys.find(k=>norm(k).includes("eventtime"))||keys.find(k=>norm(k).includes("timestamp"))||null;
- const parse=v=>{if(v===null||v===undefined)return null;const m=String(v).trim().replace(/,/g,".").match(/-?\\d+(?:\\.\\d+)?/);if(!m)return null;const n=Number(m[0]);return Number.isFinite(n)?n:null};
+ const parse=v=>{if(v===null||v===undefined||String(v).trim()===""||/^n\\/?a$/i.test(String(v).trim()))return null;const n=Number(String(v).trim().replace(/,/g,"."));return Number.isFinite(n)?n:null};
  const points=rows.map(r=>({sqi:parse(sqiKey?r[sqiKey]:null),time:String(timeKey?val(r,timeKey):"")})).filter(x=>x.sqi!==null&&x.sqi>=1&&x.sqi<=5&&x.time&&x.time!=="—").sort((a,b)=>a.time.localeCompare(b.time));
  const el=$("sqiTrendChart");if(!el)return;
  el.style.display="block";
