@@ -260,6 +260,28 @@ function renderIndependentAQSections(rows){
  ].map(x=>'<div class="assessment"><h3>'+esc(x[0])+'</h3><p><strong>'+esc(x[1])+'</strong><br>'+esc(x[2])+'</p></div>').join("")}
  if(window.__telecomRefreshMap)window.__telecomRefreshMap({bad:bad,lost:[],badVoip:[]});
 }
+function renderPSFileReview(rows){
+ const host=document.getElementById("psFileReview");if(!host)return;
+ if(!rows||!rows.length){host.innerHTML='<div class="notice">PS Session Query belum berisi record yang dapat dianalisis.</div>';return}
+ const pick=(r,k)=>String(r[k]??"").trim(), count=k=>{const m=new Map();rows.forEach(r=>{const v=pick(r,k)||"Not available";m.set(v,(m.get(v)||0)+1)});return [...m.entries()].sort((a,b)=>b[1]-a[1])};
+ const status=count("Procedure Status"),proc=count("Procedure Type"),cells=count("Cell Name");
+ const success=rows.filter(r=>/^success$/i.test(pick(r,"Procedure Status"))).length;
+ const failed=rows.filter(r=>/failure|fail|reject|unsuccess|timeout/i.test(pick(r,"Procedure Status"))).length;
+ const ho=rows.filter(r=>/handover/i.test(pick(r,"Procedure Type")));
+ const cause21=rows.filter(r=>String(pick(r,"Cause Code"))==="21"||/cause\s*21|radio connection with ue lost/i.test(pick(r,"Cause Description")));
+ const rlf=rows.filter(r=>/radio link failure|\brlf\b|radio connection with ue lost/i.test(pick(r,"Cause Description")));
+ const failures=rows.filter(r=>/failure|fail|reject|unsuccess|timeout/i.test(pick(r,"Procedure Status")));
+ const dates=rows.map(r=>new Date(pick(r,"Start Time"))).filter(d=>Number.isFinite(d.getTime())).sort((a,b)=>a-b);
+ const fmtTime=d=>d?d.toLocaleString("id-ID",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false})+" WIB":"Not available";
+ const busy=new Map();rows.forEach(r=>{const d=new Date(pick(r,"Start Time"));if(!Number.isFinite(d.getTime()))return;d.setMinutes(Math.floor(d.getMinutes()/15)*15,0,0);const k=d.getTime();busy.set(k,(busy.get(k)||0)+1)});
+ const peak=[...busy.entries()].sort((a,b)=>b[1]-a[1])[0];
+ const topProc=proc.slice(0,8),topCells=cells.slice(0,5);
+ const kpi=(label,value,note)=>'<div class="kpi"><div class="kpi-label">'+esc(label)+'</div><div class="kpi-value">'+esc(value)+'</div><div class="kpi-note">'+esc(note)+'</div></div>';
+ const list=a=>a.length?a.map(x=>'<div>'+esc(x[0])+': <b>'+fmt(x[1])+'</b></div>').join(""):'Not available';
+ const failRows=failures.length?failures.map(r=>'<tr><td>'+esc(pick(r,"Start Time"))+'</td><td>'+esc(pick(r,"Procedure Type"))+'</td><td class="cell">'+esc(pick(r,"Cell Name")||"Not available")+'</td><td>'+esc(pick(r,"Procedure Status"))+'</td><td>'+esc([pick(r,"Cause Type"),pick(r,"Cause Description"),pick(r,"Cause Code")].filter(x=>x&&x!=="--").join(" · ")||"Cause unavailable")+'</td></tr>').join(""):'<tr><td colspan="5" class="empty">No failed procedure status recorded.</td></tr>';
+ const peakText=peak?fmtTime(new Date(Number(peak[0])))+"–"+new Date(Number(peak[0])+900000).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",hour12:false})+" WIB ("+fmt(peak[1])+" events)": "Not available";
+ const interpretation=failed?failed+" procedure failure(s) were recorded. Review the cause and procedure details below; a procedure failure alone does not establish RLF or an application call drop.":"No failed procedure status was recorded in this PS export.";
+ host.innerHTML='<div class="kpi-grid">'+kpi("TOTAL EVENTS",fmt(rows.length),dates.length?fmtTime(dates[0])+" – "+fmtTime(dates[dates.length-1]):"Timestamp unavailable")+kpi("SUCCESS",fmt(success)+" / "+fmt(rows.length),rows.length?((100*success/rows.length).toFixed(1)+"% of records"):"Not available")+kpi("FAILED PROCEDURE",fmt(failed),failed?"Review failure evidence below":"No failed status observed")+kpi("X2 HANDOVER",fmt(ho.length),ho.filter(r=>/^success$/i.test(pick(r,"Procedure Status"))).length+" successful")+kpi("CAUSE 21 / UE LOST",fmt(cause21.length),"Cause code 21 or matching cause description")+'</div><div class="assessment-grid" style="margin-top:14px"><div class="assessment"><h3>Procedure distribution</h3><p>'+list(topProc)+'</p></div><div class="assessment"><h3>Serving cell distribution</h3><p>'+list(topCells)+'</p></div><div class="assessment"><h3>Engineering interpretation</h3><p><strong>'+esc(interpretation)+'</strong><br>RLF indicators from Cause Description: '+fmt(rlf.length)+'. X2 handover status is evaluated separately from generic procedure failures. Cause 24 is not counted as a failure unless Procedure Status indicates failure.</p></div></div><div class="notice"><b>Peak 15-minute interval</b><span>'+esc(peakText)+'. Event concentration is not by itself evidence of congestion or failure. Subscriber identifiers are intentionally excluded from this summary.</span></div><div class="tablewrap"><table><thead><tr><th>Event time</th><th>Procedure</th><th>Cell</th><th>Status</th><th>Cause evidence</th></tr></thead><tbody>'+failRows+'</tbody></table></div><div class="mapnote">Source: currently loaded PS Session Query file · '+fmt(rows.length)+' records. All metrics and tables above are recalculated from this upload.</div>';
 function renderIndependentSummary(keys){
  const host=$("independentResults");if(!host)return;host.classList.remove("hidden");const names={AQ:"Assistance Quality Detail",PS:"PS Session Query",UF:"DETAIL UFDR SLICE"};
  host.innerHTML=keys.filter(k=>k!=="AQ"&&k!=="UF").map(k=>'<article class="panel" style="margin:16px 0;padding:20px"><div class="paneltitle">'+names[k]+' <small>Independent source analysis · '+fmt(state.files[k].rows.length)+' records</small></div><div id="ind_'+k+'_metrics" class="kpi-grid"></div><div id="ind_'+k+'_notes" class="notice"></div></article>').join("");
