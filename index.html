@@ -45,15 +45,7 @@
 <article class="panel"><div class="paneltitle">QCI by protocol category <small>Stacked record distribution</small></div><div class="chartbox"><canvas id="qciProtocolChart"></canvas></div></article>
 <article class="panel"><div class="paneltitle">IMSI, IMEI & device model trend <small>Unique values per time bucket</small></div><div class="chartbox"><canvas id="identityTrendChart"></canvas></div></article>
 </div><div id="badDataEnhancementNote" class="notice"></div>
-<div class="pageintro" style="margin-top:26px"><div><div class="eyebrow">BAD DATA / RADIO & DEVICE PROFILE</div><h2>Traffic, latency, RAT & device trends</h2><p>Analisa berdasarkan raw Assistance Quality Detail. RTT Client/Server mengecualikan DNS_Other/DNS; traffic diringkas per time bucket.</p></div></div>
-<div class="enhancement-grid">
-<article class="panel"><div class="paneltitle">Total traffic trend <small>KB per time bucket</small></div><div class="chartbox"><canvas id="trafficTrendChart"></canvas></div></article>
-<article class="panel"><div class="paneltitle">Client Side RTT trend <small>Average ms · DNS excluded</small></div><div class="chartbox"><canvas id="clientRttTrendChart"></canvas></div></article>
-<article class="panel"><div class="paneltitle">Server Side RTT trend <small>Average ms · DNS excluded</small></div><div class="chartbox"><canvas id="serverRttTrendChart"></canvas></div></article>
-<article class="panel"><div class="paneltitle">RAT distribution <small>2G · 4G · 5G</small></div><div class="chartbox"><canvas id="ratDistributionChart"></canvas></div></article>
-<article class="panel"><div class="paneltitle">QCI by protocol category <small>Stacked record distribution</small></div><div class="chartbox"><canvas id="qciProtocolChart"></canvas></div></article>
-<article class="panel"><div class="paneltitle">IMSI, IMEI & device model trend <small>Unique values per time bucket</small></div><div class="chartbox"><canvas id="identityTrendChart"></canvas></div></article>
-</div><div id="badDataEnhancementNote" class="notice"></div>
+
 <div class="pageintro" style="margin-top:26px"><div><div class="eyebrow">CROSS-METRIC CORRELATION</div><h2>Bad SQI vs High Client / Server RTT</h2><p>Korelasi record-level dari baris Assistance Quality yang sama. Bad SQI = 1–2; High RTT = &gt;100 ms; DNS dikecualikan. Ini menunjukkan ko-eksistensi metrik, bukan bukti kausalitas.</p></div><span class="tag amber">SAME RECORD MATCH</span></div>
 <div id="rttSqiMetrics" class="kpi-grid"></div>
 <article class="panel"><div class="paneltitle">RTT incidence by SQI group <small>Persentase record dengan Client RTT / Server RTT &gt;100 ms</small></div><div class="chartbox"><canvas id="rttSqiChart"></canvas></div><div id="rttSqiInsight" class="notice"></div></article>
@@ -269,7 +261,15 @@ $("imsiDeepStatus").textContent="IMSI Trace: "+d.allRows+" total rows; "+d.servi
 const rows=d.items.filter(x=>x.poorRF||x.near.length||d.items.length<=300).slice(0,500);
 body.innerHTML=rows.length?rows.map(x=>{const flags=[];if(x.badRSRP)flags.push("Bad RSRP");if(x.badRSRQ)flags.push("Bad RSRQ");if(x.badSINR)flags.push("Bad SINR");if(x.evidence.cause21.length)flags.push("Cause 21 ×"+x.evidence.cause21.length);if(x.evidence.rlf.length)flags.push("RLF ×"+x.evidence.rlf.length);if(x.evidence.hoFailure.length)flags.push("HO failure ×"+x.evidence.hoFailure.length);if(x.evidence.pingPong.length)flags.push("Ping-pong ×"+x.evidence.pingPong.length);if(x.poorRF&&!x.hasMobilityEvidence)flags.push("RF only; no aligned mobility event");return '<tr><td>'+esc(x.time===null?"—":dateShort(val(x.r,d.timeKey)))+'</td><td>'+esc(maskIdentity(x.id))+'</td><td class="cell">'+esc([x.site,x.cell].filter(Boolean).join(" / ")||x.measurementObject||"—")+'</td><td>'+esc(x.rsrp??"—")+'</td><td>'+esc(x.rsrq??"—")+'</td><td>'+esc(x.sinr??"—")+'</td><td>'+esc([x.event,x.status].filter(Boolean).join(" / ")||"—")+'</td><td><span class="tag '+(x.hasMobilityEvidence?"amber":x.poorRF?"red":"")+'">'+esc(flags.join("; ")||"No aligned event")+'</span></td></tr>'}).join(""):'<tr><td class="empty" colspan="8">Tidak ada record IMSI Trace yang relevan.</td></tr>'};
 function destroyCharts(){Object.values(state.charts).forEach(c=>{try{c.destroy()}catch(e){}});state.charts={}}
-function chart(id,type,labels,datasets,opts={}){const el=$(id);if(!el||!window.Chart)return;state.charts[id]=new Chart(el,{type,data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:"#a9bac8",font:{size:10}}}},scales:type==="doughnut"||type==="pie"?{}:{x:{ticks:{color:"#64748b",font:{size:9},maxRotation:0,autoSkip:true},grid:{color:"#263646"}},y:{ticks:{color:"#91a2b4",font:{size:9}},grid:{color:"#263646"}}},...opts}})}
+function chart(id,type,labels,datasets,opts={}){
+ const el=$(id);if(!el||!window.Chart)return;
+ const hasData=(datasets||[]).some(ds=>Array.isArray(ds.data)&&ds.data.some(v=>{if(v&&typeof v==="object")return Number.isFinite(Number(v.y))||Number.isFinite(Number(v.x));return v!==null&&v!==undefined&&Number.isFinite(Number(v))&&Number(v)!==0}));
+ const box=el.parentElement;
+ if(!hasData){const old=Chart.getChart(el);if(old)old.destroy();delete state.charts[id];el.style.display="none";if(box){let msg=box.querySelector(".chart-empty-state");if(!msg){msg=document.createElement("div");msg.className="chart-empty-state";msg.style.cssText="min-height:180px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#64748b;font-size:13px";box.appendChild(msg)}msg.textContent="Data belum tersedia atau kolom sumber tidak terdeteksi pada file ini."}return}
+ el.style.display="block";if(box){const msg=box.querySelector(".chart-empty-state");if(msg)msg.remove()}
+ const previous=Chart.getChart(el);if(previous)previous.destroy();
+ state.charts[id]=new Chart(el,{type,data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:"#64748b",font:{size:10}}}},scales:type==="doughnut"||type==="pie"?{}:{x:{ticks:{color:"#64748b",font:{size:9},maxRotation:0,autoSkip:true},grid:{color:"#e2e8f0"}},y:{ticks:{color:"#64748b",font:{size:9}},grid:{color:"#e2e8f0"}}},...opts}});
+}
 function setTable(id,rows,render){const body=$(id).querySelector("tbody");body.innerHTML=rows.length?rows.map(render).join(""):'<tr><td class="empty" colspan="12">Tidak ada record yang sesuai.</td></tr>'}
 function renderRttStandalone(d){
  const aq=(d&&d.aq)||[];
