@@ -483,6 +483,23 @@ window.__telecomShowTab=function(name){document.querySelectorAll(".tab").forEach
  document.addEventListener("click",runAnalyzeClick,true);
 })();
 </script>
+<script>
+(function(){
+ function replay(){
+  if(typeof window.__telecomProcessUpload!=="function")return;
+  [["fileAQ","nameAQ"],["filePS","namePS"],["fileUF","nameUF"],["fileIMSI","nameIMSI"]].forEach(function(pair){
+   var input=document.getElementById(pair[0]),label=document.getElementById(pair[1]);
+   if(!input||!input.files||!input.files.length)return;
+   var f=input.files[0],txt=label?label.textContent:"";
+   if(/rows|Membaca|Gagal/i.test(txt))return;
+   try{window.__telecomProcessUpload(input)}catch(e){console.error("Upload recovery failed",pair[0],e);var st=document.getElementById("uploadStatus");if(st)st.textContent="Gagal memulai pembacaan "+f.name+": "+(e.message||e)}
+  });
+ }
+ document.addEventListener("DOMContentLoaded",replay);window.addEventListener("load",replay);
+ document.addEventListener("change",function(e){if(e.target&&/^file(AQ|PS|UF|IMSI)$/.test(e.target.id)&&typeof window.__telecomProcessUpload==="function")window.__telecomProcessUpload(e.target)},true);
+ setTimeout(replay,500);setTimeout(replay,1500);
+})();
+</script>
 <script src="./map.js"></script>
 <script>
 (function(){
