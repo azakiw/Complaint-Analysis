@@ -65,3 +65,7 @@ footer{color:#64748b}
 .upload-card .uploadtext,.upload-card .fileicon,.upload-card .upload-action{pointer-events:none}
 /* Reliable complaint investigation tab interaction */
 nav.tabs{position:relative;z-index:20;pointer-events:auto}nav.tabs .tab{position:relative;z-index:21;pointer-events:auto;cursor:pointer;touch-action:manipulation}nav.tabs .tab:focus-visible{outline:2px solid #0891a2;outline-offset:3px}
+.enhancement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:14px 0}
+.standalone-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:14px}.standalone-head b{font-size:17px;color:var(--text)}.standalone-head span,.standalone-card small{color:var(--muted)}
+.standalone-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.standalone-card{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface2);display:flex;flex-direction:column;gap:7px}.standalone-card strong{font-size:21px;color:var(--cyan)}.standalone-card small{line-height:1.5}
+@media(max-width:900px){.enhancement-grid{grid-template-columns:1fr}.standalone-grid{grid-template-columns:1fr}.standalone-head{display:block}}
