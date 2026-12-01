@@ -649,5 +649,78 @@ window.__telecomShowTab=function(name){document.querySelectorAll(".tab").forEach
  });
 })();
 </script>
-<!-- Chart Expand and Copy controls removed by request. -->
+<style id="chart-expand-v98-style">
+.panel{position:relative}
+.chart-expand-controls{display:flex;justify-content:flex-end;gap:8px;margin:8px 0 10px}
+.chart-expand-controls button{background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;color:#334155;font:inherit;font-size:13px;cursor:pointer}
+.chart-expand-controls button:hover{background:#f1f5f9}
+.panel.chart-expand-active{position:fixed!important;inset:12px!important;z-index:99999!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;overflow:auto!important;margin:0!important;background:#fff!important;box-shadow:0 12px 48px rgba(15,23,42,.28)!important}
+.panel.chart-expand-active .chartbox{height:calc(100vh - 150px)!important;min-height:360px!important;max-height:none!important}
+.panel.chart-expand-active canvas{max-width:100%!important}
+body.chart-expand-lock{overflow:hidden!important}
+@media(max-width:640px){.panel.chart-expand-active{inset:6px!important}.panel.chart-expand-active .chartbox{height:calc(100vh - 130px)!important;min-height:280px!important}}
+</style>
+<script id="chart-expand-v98">
+(function(){
+ if(window.__chartExpandV98Installed)return;
+ window.__chartExpandV98Installed=true;
+ var active=null,scrollY=0;
+ function chartFor(panel){var canvas=panel&&panel.querySelector(".chartbox canvas");if(!canvas||!window.Chart||!Chart.getChart)return null;return Chart.getChart(canvas)}
+ function resize(panel){
+  var ch=chartFor(panel);if(!ch)return;
+  requestAnimationFrame(function(){requestAnimationFrame(function(){try{ch.resize();ch.update("none")}catch(e){try{ch.resize()}catch(_){}}})});
+ }
+ function close(){
+  if(!active)return;
+  var panel=active;
+  panel.classList.remove("chart-expand-active");
+  var closeBtn=panel.querySelector('[data-chart-expand-action="close"]');
+  if(closeBtn)closeBtn.remove();
+  var openBtn=panel.querySelector('[data-chart-expand-action="open"]');
+  if(openBtn)openBtn.hidden=false;
+  document.body.classList.remove("chart-expand-lock");
+  active=null;
+  window.scrollTo(0,scrollY);
+  resize(panel);
+ }
+ function open(panel,button){
+  if(active&&active!==panel)close();
+  scrollY=window.scrollY||window.pageYOffset||0;
+  active=panel;
+  panel.classList.add("chart-expand-active");
+  button.hidden=true;
+  var controls=panel.querySelector(".chart-expand-controls");
+  if(controls&&!controls.querySelector('[data-chart-expand-action="close"]')){
+   var b=document.createElement("button");b.type="button";b.textContent="✕ Close";b.setAttribute("data-chart-expand-action","close");controls.appendChild(b);
+  }
+  document.body.classList.add("chart-expand-lock");
+  resize(panel);
+ }
+ function install(){
+  document.querySelectorAll(".panel").forEach(function(panel){
+   if(!panel.querySelector(".chartbox canvas")||panel.querySelector(".chart-expand-controls"))return;
+   var controls=document.createElement("div");controls.className="chart-expand-controls";
+   var b=document.createElement("button");b.type="button";b.textContent="⛶ Expand";b.setAttribute("data-chart-expand-action","open");
+   controls.appendChild(b);
+   var title=panel.querySelector(".paneltitle");
+   if(title)title.insertAdjacentElement("afterend",controls);else panel.insertBefore(controls,panel.firstChild);
+  });
+ }
+ document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("[data-chart-expand-action]");
+  if(!b)return;
+  e.preventDefault();e.stopPropagation();
+  var panel=b.closest(".panel");
+  if(b.getAttribute("data-chart-expand-action")==="close")close();
+  else if(panel)open(panel,b);
+ },true);
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&active)close()});
+ window.addEventListener("resize",function(){if(active)resize(active)});
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install);else install();
+ window.addEventListener("telecom:analysis-rendered",install);
+ var observer=new MutationObserver(function(){install()});
+ observer.observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<!-- Chart Copy controls remain removed by request. -->
 </body></html>
