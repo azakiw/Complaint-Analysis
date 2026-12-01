@@ -675,6 +675,8 @@ body.chart-expand-lock{overflow:hidden!important}
   if(placeholder&&placeholder.parentNode){placeholder.parentNode.insertBefore(panel,placeholder);placeholder.remove()}
   if(backdrop)backdrop.remove();
   panel.classList.remove("chart-expand-overlay");
+  var closeButton=panel.querySelector('[data-chart-action="close"]');
+  if(closeButton)closeButton.remove();
   active=null;placeholder=null;backdrop=null;originalParent=null;originalNext=null;
   document.body.classList.remove("chart-expand-lock");
   window.scrollTo(0,scrollY);
@@ -692,6 +694,14 @@ body.chart-expand-lock{overflow:hidden!important}
   document.body.appendChild(backdrop);
   backdrop.appendChild(panel);
   panel.classList.add("chart-expand-overlay");
+  var actionRow=panel.querySelector(".chart-action-row");
+  if(actionRow&&!actionRow.querySelector('[data-chart-action="close"]')){
+   var closeButton=document.createElement("button");
+   closeButton.type="button";closeButton.textContent="✕ Close";
+   closeButton.setAttribute("data-chart-action","close");
+   closeButton.setAttribute("aria-label","Close expanded chart");
+   actionRow.appendChild(closeButton);
+  }
   active=panel;document.body.classList.add("chart-expand-lock");
   resize(panel);
  }
