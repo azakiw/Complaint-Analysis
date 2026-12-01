@@ -649,105 +649,93 @@ window.__telecomShowTab=function(name){document.querySelectorAll(".tab").forEach
  });
 })();
 </script>
-<style id="chart-controls-v99-style">
-.chart-action-row{display:flex;justify-content:flex-end;gap:8px;margin:8px 0 10px}
+<style id="chart-controls-v101-style">
+.chart-action-row{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:8px 0 10px;position:relative;z-index:3}
 .chart-action-row button{background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;color:#334155;font:inherit;font-size:13px;cursor:pointer}
 .chart-action-row button:hover{background:#f1f5f9}
 .chart-action-row button:disabled{opacity:.55;cursor:wait}
-.chart-expand-backdrop{position:fixed;inset:0;z-index:99998;background:rgba(15,23,42,.62);padding:12px;display:flex;box-sizing:border-box}
-.panel.chart-expand-overlay{position:relative!important;inset:auto!important;z-index:99999!important;display:flex!important;flex-direction:column!important;flex:1 1 auto!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;overflow:auto!important;background:#fff!important;box-shadow:0 12px 48px rgba(15,23,42,.28)!important}
-.panel.chart-expand-overlay .chartbox{flex:1 1 auto!important;width:100%!important;height:auto!important;min-height:300px!important;max-height:none!important;position:relative!important}
+.chart-action-row button[hidden]{display:none!important}
+.panel.chart-expand-overlay{position:fixed!important;inset:12px!important;z-index:2147483000!important;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;overflow:auto!important;display:flex!important;flex-direction:column!important;background:#fff!important;box-shadow:0 0 0 100vmax rgba(15,23,42,.62),0 12px 48px rgba(15,23,42,.28)!important}
+.panel.chart-expand-overlay .chart-action-row{flex:0 0 auto}
+.panel.chart-expand-overlay .chartbox{flex:1 1 auto!important;width:100%!important;height:calc(100vh - 150px)!important;min-height:300px!important;max-height:none!important;position:relative!important}
 .panel.chart-expand-overlay .chartbox canvas{max-width:100%!important}
-.chart-expand-placeholder{display:block;visibility:hidden;min-width:0;min-height:1px}
 body.chart-expand-lock{overflow:hidden!important}
-@media(max-width:640px){.chart-expand-backdrop{padding:5px}.panel.chart-expand-overlay .chartbox{min-height:240px!important}}
+@media(max-width:640px){.panel.chart-expand-overlay{inset:5px!important}.panel.chart-expand-overlay .chartbox{height:calc(100vh - 125px)!important;min-height:240px!important}}
 </style>
-<script id="chart-controls-v99">
+<script id="chart-controls-v101">
 (function(){
- if(window.__chartControlsV99Installed)return;
- window.__chartControlsV99Installed=true;
- var active=null,placeholder=null,backdrop=null,originalParent=null,originalNext=null,scrollY=0;
+ if(window.__chartControlsV101Installed)return;
+ window.__chartControlsV101Installed=true;
+ var active=null,saved=null,scrollY=0;
  function chartFor(panel){var canvas=panel&&panel.querySelector(".chartbox canvas");return canvas&&window.Chart&&Chart.getChart?Chart.getChart(canvas):null}
- function resize(panel){var ch=chartFor(panel);if(!ch)return;requestAnimationFrame(function(){requestAnimationFrame(function(){try{ch.resize();ch.update("none")}catch(e){try{ch.resize()}catch(_){}}})})}
+ function restoreAttr(el,name,value){if(!el)return;if(value===null)el.removeAttribute(name);else el.setAttribute(name,value)}
+ function resize(panel){var ch=chartFor(panel);requestAnimationFrame(function(){requestAnimationFrame(function(){if(ch){try{ch.resize();ch.update("none")}catch(e){try{ch.resize()}catch(_){}}}})})}
  function close(){
   if(!active)return;
-  var panel=active;
-  if(placeholder&&placeholder.parentNode){placeholder.parentNode.insertBefore(panel,placeholder);placeholder.remove()}
-  if(backdrop)backdrop.remove();
+  var panel=active,box=panel.querySelector(".chartbox"),canvas=panel.querySelector(".chartbox canvas");
   panel.classList.remove("chart-expand-overlay");
-  var closeButton=panel.querySelector('[data-chart-action="close"]');
-  if(closeButton)closeButton.remove();
-  active=null;placeholder=null;backdrop=null;originalParent=null;originalNext=null;
-  document.body.classList.remove("chart-expand-lock");
+  restoreAttr(panel,"style",saved.panelStyle);
+  restoreAttr(box,"style",saved.boxStyle);
+  restoreAttr(canvas,"style",saved.canvasStyle);
+  var row=panel.querySelector(".chart-action-row"),closeBtn=row&&row.querySelector('[data-chart-action="close"]'),openBtn=row&&row.querySelector('[data-chart-action="expand"]');
+  if(closeBtn)closeBtn.hidden=true;
+  if(openBtn)openBtn.hidden=false;
+  active=null;saved=null;document.body.classList.remove("chart-expand-lock");
   window.scrollTo(0,scrollY);
   resize(panel);
  }
  function open(panel){
   if(active)close();
-  var parent=panel.parentNode;if(!parent)return;
+  var box=panel.querySelector(".chartbox"),canvas=box&&box.querySelector("canvas");
+  if(!box||!canvas)return;
   scrollY=window.scrollY||window.pageYOffset||0;
-  originalParent=parent;originalNext=panel.nextSibling;
-  placeholder=document.createElement("div");placeholder.className="chart-expand-placeholder";
-  var rect=panel.getBoundingClientRect();placeholder.style.width=rect.width+"px";placeholder.style.height=rect.height+"px";
-  parent.insertBefore(placeholder,panel);
-  backdrop=document.createElement("div");backdrop.className="chart-expand-backdrop";
-  document.body.appendChild(backdrop);
-  backdrop.appendChild(panel);
-  panel.classList.add("chart-expand-overlay");
-  var actionRow=panel.querySelector(".chart-action-row");
-  if(actionRow&&!actionRow.querySelector('[data-chart-action="close"]')){
-   var closeButton=document.createElement("button");
-   closeButton.type="button";closeButton.textContent="✕ Close";
-   closeButton.setAttribute("data-chart-action","close");
-   closeButton.setAttribute("aria-label","Close expanded chart");
-   actionRow.appendChild(closeButton);
-  }
-  active=panel;document.body.classList.add("chart-expand-lock");
+  saved={panelStyle:panel.hasAttribute("style")?panel.getAttribute("style"):null,boxStyle:box.hasAttribute("style")?box.getAttribute("style"):null,canvasStyle:canvas.hasAttribute("style")?canvas.getAttribute("style"):null};
+  active=panel;panel.classList.add("chart-expand-overlay");
+  var row=panel.querySelector(".chart-action-row"),closeBtn=row&&row.querySelector('[data-chart-action="close"]'),openBtn=row&&row.querySelector('[data-chart-action="expand"]');
+  if(closeBtn)closeBtn.hidden=false;if(openBtn)openBtn.hidden=true;
+  document.body.classList.add("chart-expand-lock");
   resize(panel);
  }
  function copy(panel,button){
-  var chartCanvas=panel.querySelector(".chartbox canvas");if(!chartCanvas)return;
+  var canvas=panel.querySelector(".chartbox canvas");if(!canvas)return;
   button.disabled=true;var old=button.textContent;button.textContent="Preparing…";
   try{
-   var title=panel.querySelector(".paneltitle");
-   var titleText=title?title.childNodes[0].textContent.trim():"Chart";
+   var title=panel.querySelector(".paneltitle"),titleText=title?title.childNodes[0].textContent.trim():"Chart";
    var subtitle=title&&title.querySelector("small")?title.querySelector("small").textContent.trim():"";
-   var ratio=window.devicePixelRatio||1,w=chartCanvas.width,h=chartCanvas.height;
-   var out=document.createElement("canvas");out.width=Math.max(1,w);out.height=Math.max(1,h+Math.round(64*ratio));
-   var ctx=out.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,out.width,out.height);
+   var ratio=window.devicePixelRatio||1,w=canvas.width,h=canvas.height,out=document.createElement("canvas");
+   out.width=Math.max(1,w);out.height=Math.max(1,h+Math.round(64*ratio));
+   var ctx=out.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,out.width,out.height);
    ctx.fillStyle="#172536";ctx.font="600 "+Math.round(16*ratio)+"px Arial";ctx.fillText(titleText,Math.round(18*ratio),Math.round(27*ratio));
    if(subtitle){ctx.fillStyle="#64748b";ctx.font=Math.round(11*ratio)+"px Arial";ctx.fillText(subtitle,Math.round(18*ratio),Math.round(47*ratio))}
-   ctx.drawImage(chartCanvas,0,Math.round(64*ratio),w,h);
+   ctx.drawImage(canvas,0,Math.round(64*ratio),w,h);
    out.toBlob(async function(blob){
-    try{
-     if(!blob)throw new Error("PNG could not be created");
-     if(navigator.clipboard&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);button.textContent="Copied";}
-     else{var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="chart.png";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1500);button.textContent="Downloaded";}
-    }catch(err){console.warn("Chart copy unavailable",err);button.textContent="Copy unavailable";}
-    setTimeout(function(){button.textContent=old;button.disabled=false},1600);
+    try{if(!blob)throw new Error("PNG creation failed");if(navigator.clipboard&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);button.textContent="Copied"}else{var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="chart.png";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1500);button.textContent="Downloaded"}}
+    catch(err){console.warn("Chart copy unavailable",err);button.textContent="Copy unavailable"}
+    setTimeout(function(){button.textContent=old;button.disabled=false},1600)
    },"image/png");
   }catch(err){console.error(err);button.textContent="Copy failed";setTimeout(function(){button.textContent=old;button.disabled=false},1600)}
  }
  function install(){
   document.querySelectorAll(".panel").forEach(function(panel){
-   if(!panel.querySelector(".chartbox canvas")||panel.querySelector(".chart-action-row"))return;
-   var row=document.createElement("div");row.className="chart-action-row";
-   var ex=document.createElement("button");ex.type="button";ex.textContent="⛶ Expand";ex.setAttribute("data-chart-action","expand");
-   var cp=document.createElement("button");cp.type="button";cp.textContent="▣ Copy chart";cp.setAttribute("data-chart-action","copy");
-   row.appendChild(ex);row.appendChild(cp);
-   var title=panel.querySelector(".paneltitle");if(title)title.insertAdjacentElement("afterend",row);else panel.insertBefore(row,panel.firstChild);
+   if(!panel.querySelector(".chartbox canvas"))return;
+   var row=panel.querySelector(".chart-action-row");
+   if(!row){row=document.createElement("div");row.className="chart-action-row";var title=panel.querySelector(".paneltitle");if(title)title.insertAdjacentElement("afterend",row);else panel.insertBefore(row,panel.firstChild)}
+   if(!row.querySelector('[data-chart-action="expand"]')){var ex=document.createElement("button");ex.type="button";ex.textContent="⛶ Expand";ex.setAttribute("data-chart-action","expand");row.appendChild(ex)}
+   if(!row.querySelector('[data-chart-action="copy"]')){var cp=document.createElement("button");cp.type="button";cp.textContent="▣ Copy chart";cp.setAttribute("data-chart-action","copy");row.appendChild(cp)}
+   if(!row.querySelector('[data-chart-action="close"]')){var cl=document.createElement("button");cl.type="button";cl.textContent="✕ Close";cl.setAttribute("data-chart-action","close");cl.hidden=true;row.appendChild(cl)}
   });
  }
  document.addEventListener("click",function(e){
   var b=e.target.closest&&e.target.closest("[data-chart-action]");if(!b)return;
   e.preventDefault();e.stopPropagation();var panel=b.closest(".panel");if(!panel)return;
-  var action=b.getAttribute("data-chart-action");if(action==="expand")open(panel);else if(action==="close")close();else if(action==="copy")copy(panel,b);
+  var action=b.getAttribute("data-chart-action");
+  if(action==="expand")open(panel);else if(action==="close"&&active===panel)close();else if(action==="copy")copy(panel,b);
  },true);
- document.addEventListener("keydown",function(e){if(e.key==="Escape"&&active)close()});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&active){e.preventDefault();close()}});
  window.addEventListener("resize",function(){if(active)resize(active)});
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install);else install();
  window.addEventListener("telecom:analysis-rendered",install);
- var observer=new MutationObserver(function(){install()});observer.observe(document.body,{childList:true,subtree:true});
+ new MutationObserver(function(){install()}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body></html>
