@@ -649,78 +649,95 @@ window.__telecomShowTab=function(name){document.querySelectorAll(".tab").forEach
  });
 })();
 </script>
-<style id="chart-expand-v98-style">
-.panel{position:relative}
-.chart-expand-controls{display:flex;justify-content:flex-end;gap:8px;margin:8px 0 10px}
-.chart-expand-controls button{background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;color:#334155;font:inherit;font-size:13px;cursor:pointer}
-.chart-expand-controls button:hover{background:#f1f5f9}
-.panel.chart-expand-active{position:fixed!important;inset:12px!important;z-index:99999!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;overflow:auto!important;margin:0!important;background:#fff!important;box-shadow:0 12px 48px rgba(15,23,42,.28)!important}
-.panel.chart-expand-active .chartbox{height:calc(100vh - 150px)!important;min-height:360px!important;max-height:none!important}
-.panel.chart-expand-active canvas{max-width:100%!important}
+<style id="chart-controls-v99-style">
+.chart-action-row{display:flex;justify-content:flex-end;gap:8px;margin:8px 0 10px}
+.chart-action-row button{background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;color:#334155;font:inherit;font-size:13px;cursor:pointer}
+.chart-action-row button:hover{background:#f1f5f9}
+.chart-action-row button:disabled{opacity:.55;cursor:wait}
+.chart-expand-backdrop{position:fixed;inset:0;z-index:99998;background:rgba(15,23,42,.62);padding:12px;display:flex;box-sizing:border-box}
+.panel.chart-expand-overlay{position:relative!important;inset:auto!important;z-index:99999!important;display:flex!important;flex-direction:column!important;flex:1 1 auto!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;overflow:auto!important;background:#fff!important;box-shadow:0 12px 48px rgba(15,23,42,.28)!important}
+.panel.chart-expand-overlay .chartbox{flex:1 1 auto!important;width:100%!important;height:auto!important;min-height:300px!important;max-height:none!important;position:relative!important}
+.panel.chart-expand-overlay .chartbox canvas{max-width:100%!important}
+.chart-expand-placeholder{display:block;visibility:hidden;min-width:0;min-height:1px}
 body.chart-expand-lock{overflow:hidden!important}
-@media(max-width:640px){.panel.chart-expand-active{inset:6px!important}.panel.chart-expand-active .chartbox{height:calc(100vh - 130px)!important;min-height:280px!important}}
+@media(max-width:640px){.chart-expand-backdrop{padding:5px}.panel.chart-expand-overlay .chartbox{min-height:240px!important}}
 </style>
-<script id="chart-expand-v98">
+<script id="chart-controls-v99">
 (function(){
- if(window.__chartExpandV98Installed)return;
- window.__chartExpandV98Installed=true;
- var active=null,scrollY=0;
- function chartFor(panel){var canvas=panel&&panel.querySelector(".chartbox canvas");if(!canvas||!window.Chart||!Chart.getChart)return null;return Chart.getChart(canvas)}
- function resize(panel){
-  var ch=chartFor(panel);if(!ch)return;
-  requestAnimationFrame(function(){requestAnimationFrame(function(){try{ch.resize();ch.update("none")}catch(e){try{ch.resize()}catch(_){}}})});
- }
+ if(window.__chartControlsV99Installed)return;
+ window.__chartControlsV99Installed=true;
+ var active=null,placeholder=null,backdrop=null,originalParent=null,originalNext=null,scrollY=0;
+ function chartFor(panel){var canvas=panel&&panel.querySelector(".chartbox canvas");return canvas&&window.Chart&&Chart.getChart?Chart.getChart(canvas):null}
+ function resize(panel){var ch=chartFor(panel);if(!ch)return;requestAnimationFrame(function(){requestAnimationFrame(function(){try{ch.resize();ch.update("none")}catch(e){try{ch.resize()}catch(_){}}})})}
  function close(){
   if(!active)return;
   var panel=active;
-  panel.classList.remove("chart-expand-active");
-  var closeBtn=panel.querySelector('[data-chart-expand-action="close"]');
-  if(closeBtn)closeBtn.remove();
-  var openBtn=panel.querySelector('[data-chart-expand-action="open"]');
-  if(openBtn)openBtn.hidden=false;
+  if(placeholder&&placeholder.parentNode){placeholder.parentNode.insertBefore(panel,placeholder);placeholder.remove()}
+  if(backdrop)backdrop.remove();
+  panel.classList.remove("chart-expand-overlay");
+  active=null;placeholder=null;backdrop=null;originalParent=null;originalNext=null;
   document.body.classList.remove("chart-expand-lock");
-  active=null;
   window.scrollTo(0,scrollY);
   resize(panel);
  }
- function open(panel,button){
-  if(active&&active!==panel)close();
+ function open(panel){
+  if(active)close();
+  var parent=panel.parentNode;if(!parent)return;
   scrollY=window.scrollY||window.pageYOffset||0;
-  active=panel;
-  panel.classList.add("chart-expand-active");
-  button.hidden=true;
-  var controls=panel.querySelector(".chart-expand-controls");
-  if(controls&&!controls.querySelector('[data-chart-expand-action="close"]')){
-   var b=document.createElement("button");b.type="button";b.textContent="✕ Close";b.setAttribute("data-chart-expand-action","close");controls.appendChild(b);
-  }
-  document.body.classList.add("chart-expand-lock");
+  originalParent=parent;originalNext=panel.nextSibling;
+  placeholder=document.createElement("div");placeholder.className="chart-expand-placeholder";
+  var rect=panel.getBoundingClientRect();placeholder.style.width=rect.width+"px";placeholder.style.height=rect.height+"px";
+  parent.insertBefore(placeholder,panel);
+  backdrop=document.createElement("div");backdrop.className="chart-expand-backdrop";
+  document.body.appendChild(backdrop);
+  backdrop.appendChild(panel);
+  panel.classList.add("chart-expand-overlay");
+  active=panel;document.body.classList.add("chart-expand-lock");
   resize(panel);
+ }
+ function copy(panel,button){
+  var chartCanvas=panel.querySelector(".chartbox canvas");if(!chartCanvas)return;
+  button.disabled=true;var old=button.textContent;button.textContent="Preparing…";
+  try{
+   var title=panel.querySelector(".paneltitle");
+   var titleText=title?title.childNodes[0].textContent.trim():"Chart";
+   var subtitle=title&&title.querySelector("small")?title.querySelector("small").textContent.trim():"";
+   var ratio=window.devicePixelRatio||1,w=chartCanvas.width,h=chartCanvas.height;
+   var out=document.createElement("canvas");out.width=Math.max(1,w);out.height=Math.max(1,h+Math.round(64*ratio));
+   var ctx=out.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,out.width,out.height);
+   ctx.fillStyle="#172536";ctx.font="600 "+Math.round(16*ratio)+"px Arial";ctx.fillText(titleText,Math.round(18*ratio),Math.round(27*ratio));
+   if(subtitle){ctx.fillStyle="#64748b";ctx.font=Math.round(11*ratio)+"px Arial";ctx.fillText(subtitle,Math.round(18*ratio),Math.round(47*ratio))}
+   ctx.drawImage(chartCanvas,0,Math.round(64*ratio),w,h);
+   out.toBlob(async function(blob){
+    try{
+     if(!blob)throw new Error("PNG could not be created");
+     if(navigator.clipboard&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);button.textContent="Copied";}
+     else{var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="chart.png";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1500);button.textContent="Downloaded";}
+    }catch(err){console.warn("Chart copy unavailable",err);button.textContent="Copy unavailable";}
+    setTimeout(function(){button.textContent=old;button.disabled=false},1600);
+   },"image/png");
+  }catch(err){console.error(err);button.textContent="Copy failed";setTimeout(function(){button.textContent=old;button.disabled=false},1600)}
  }
  function install(){
   document.querySelectorAll(".panel").forEach(function(panel){
-   if(!panel.querySelector(".chartbox canvas")||panel.querySelector(".chart-expand-controls"))return;
-   var controls=document.createElement("div");controls.className="chart-expand-controls";
-   var b=document.createElement("button");b.type="button";b.textContent="⛶ Expand";b.setAttribute("data-chart-expand-action","open");
-   controls.appendChild(b);
-   var title=panel.querySelector(".paneltitle");
-   if(title)title.insertAdjacentElement("afterend",controls);else panel.insertBefore(controls,panel.firstChild);
+   if(!panel.querySelector(".chartbox canvas")||panel.querySelector(".chart-action-row"))return;
+   var row=document.createElement("div");row.className="chart-action-row";
+   var ex=document.createElement("button");ex.type="button";ex.textContent="⛶ Expand";ex.setAttribute("data-chart-action","expand");
+   var cp=document.createElement("button");cp.type="button";cp.textContent="▣ Copy chart";cp.setAttribute("data-chart-action","copy");
+   row.appendChild(ex);row.appendChild(cp);
+   var title=panel.querySelector(".paneltitle");if(title)title.insertAdjacentElement("afterend",row);else panel.insertBefore(row,panel.firstChild);
   });
  }
  document.addEventListener("click",function(e){
-  var b=e.target.closest&&e.target.closest("[data-chart-expand-action]");
-  if(!b)return;
-  e.preventDefault();e.stopPropagation();
-  var panel=b.closest(".panel");
-  if(b.getAttribute("data-chart-expand-action")==="close")close();
-  else if(panel)open(panel,b);
+  var b=e.target.closest&&e.target.closest("[data-chart-action]");if(!b)return;
+  e.preventDefault();e.stopPropagation();var panel=b.closest(".panel");if(!panel)return;
+  var action=b.getAttribute("data-chart-action");if(action==="expand")open(panel);else if(action==="close")close();else if(action==="copy")copy(panel,b);
  },true);
  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&active)close()});
  window.addEventListener("resize",function(){if(active)resize(active)});
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install);else install();
  window.addEventListener("telecom:analysis-rendered",install);
- var observer=new MutationObserver(function(){install()});
- observer.observe(document.body,{childList:true,subtree:true});
+ var observer=new MutationObserver(function(){install()});observer.observe(document.body,{childList:true,subtree:true});
 })();
 </script>
-<!-- Chart Copy controls remain removed by request. -->
 </body></html>
