@@ -649,28 +649,5 @@ window.__telecomShowTab=function(name){document.querySelectorAll(".tab").forEach
  });
 })();
 </script>
-<style>
-.chart-actions{display:flex;justify-content:flex-end;gap:7px;margin:0 0 7px;position:relative;z-index:3}
-.chart-action-btn{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:7px;padding:5px 9px;font:600 11px/1.2 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
-.chart-action-btn:hover{background:#f1f5f9;border-color:#0d9488;color:#0f766e}
-.panel.chart-expanded{position:fixed!important;inset:12px!important;z-index:99999!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;margin:0!important;overflow:auto!important;background:#fff!important;padding:18px!important;box-shadow:0 12px 60px #0f172a55!important;border:1px solid #94a3b8!important}
-.panel.chart-expanded .chartbox{height:calc(100% - 85px)!important;min-height:360px!important;max-height:none!important}
-.panel.chart-expanded .chartbox canvas{width:100%!important;height:100%!important}
-body.chart-expand-lock{overflow:hidden!important}
-@media(max-width:600px){.panel.chart-expanded{inset:5px!important;padding:10px!important}.panel.chart-expanded .chartbox{height:calc(100% - 90px)!important;min-height:300px!important}}
-</style>
-<script>
-(function(){
- const expandedClass="chart-expanded";
- function chartFor(canvas){try{return window.Chart&&Chart.getChart?Chart.getChart(canvas):null}catch(e){return null}}
- function closeExpanded(panel){if(!panel)return;const st=panel.__chartExpandState;if(!st){panel.classList.remove(expandedClass);document.body.classList.remove("chart-expand-lock");return}const {box,ch,boxStyle,button:b}=st;panel.classList.remove(expandedClass);document.body.classList.remove("chart-expand-lock");if(box){if(boxStyle===null)box.removeAttribute("style");else box.setAttribute("style",boxStyle)}delete panel.__chartExpandState;if(b)b.innerHTML="⛶ Expand";requestAnimationFrame(()=>requestAnimationFrame(()=>{if(ch){ch.resize();if(typeof ch.update==="function")ch.update("none")}}))}
- function expand(panel,btn,canvas){const was=panel.classList.contains(expandedClass)&&panel.__chartExpandState?.canvas===canvas;document.querySelectorAll(".panel.chart-expanded").forEach(p=>closeExpanded(p));if(was)return;const c=canvas,box=c&&(c.closest(".chartbox")||c.parentElement),ch=c&&chartFor(c);panel.__chartExpandState={canvas:c,box,ch,boxStyle:box&&box.hasAttribute("style")?box.getAttribute("style"):null,button:btn};panel.classList.add(expandedClass);document.body.classList.add("chart-expand-lock");btn.innerHTML="✕ Close";requestAnimationFrame(()=>{if(ch){ch.resize();ch.update("none")}})}
- async function copyChart(canvas,btn){const ch=chartFor(canvas);if(ch)ch.update("none");try{const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("Gagal membuat gambar chart")),"image/png"));if(!navigator.clipboard||!window.ClipboardItem)throw new Error("Clipboard gambar tidak didukung browser ini");await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);const old=btn.innerHTML;btn.innerHTML="✓ Copied";setTimeout(()=>btn.innerHTML=old,1600)}catch(e){btn.innerHTML="Copy gagal";btn.title=e.message||"Izinkan akses clipboard dan gunakan HTTPS";setTimeout(()=>{btn.innerHTML="▣ Copy chart"},2200)}}
- function install(){document.querySelectorAll("canvas").forEach(canvas=>{if(canvas.dataset.chartActionsInstalled==="1")return;const panel=canvas.closest("article.panel")||canvas.closest(".panel");if(!panel)return;canvas.dataset.chartActionsInstalled="1";let actions=panel.querySelector(":scope > .chart-actions");if(!actions){actions=document.createElement("div");actions.className="chart-actions";const title=panel.querySelector(":scope > .paneltitle");if(title)title.insertAdjacentElement("afterend",actions);else panel.insertBefore(actions,panel.firstChild)}const expandBtn=document.createElement("button");expandBtn.type="button";expandBtn.className="chart-action-btn";expandBtn.dataset.chartAction="expand";expandBtn.innerHTML="⛶ Expand";expandBtn.title="Perbesar chart";expandBtn.addEventListener("click",()=>expand(panel,expandBtn,canvas));const copyBtn=document.createElement("button");copyBtn.type="button";copyBtn.className="chart-action-btn";copyBtn.innerHTML="▣ Copy chart";copyBtn.title="Salin chart sebagai gambar PNG";copyBtn.addEventListener("click",()=>copyChart(canvas,copyBtn));actions.append(expandBtn,copyBtn)})}
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install);else install();
- const observer=new MutationObserver(()=>install());observer.observe(document.body,{childList:true,subtree:true});
- document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".panel.chart-expanded").forEach(closeExpanded)});
- window.addEventListener("resize",()=>document.querySelectorAll(".panel.chart-expanded canvas").forEach(c=>{const ch=chartFor(c);if(ch)ch.resize()}));
-})();
-</script>
+<!-- Chart Expand and Copy controls removed by request. -->
 </body></html>
