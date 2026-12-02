@@ -12,3 +12,11 @@
 
 /* Gx root-cause assessment */
 .gx-rc-status{display:inline-block;padding:5px 9px;border-radius:999px;font-size:12px;font-weight:650;white-space:nowrap;background:#eef2f7;color:#475569}.gx-rc-status.good{background:#e8f7ef;color:#07834b}.gx-rc-status.warn{background:#fff3df;color:#b45b00}.gx-rc-status.info{background:#e8f3ff;color:#1769aa}#gxRootCauseNotes a{color:#168b9a;text-decoration:underline}
+
+/* Gy distribution cards: enforce symmetric columns and prevent table intrinsic width from shifting the grid */
+.gy-distribution-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;width:100%;min-width:0;gap:14px;}
+.gy-distribution-grid>.panel{width:100%;min-width:0;max-width:100%;box-sizing:border-box;}
+.gy-distribution-grid #gyRatingGroups,.gy-distribution-grid #gyProtocolDistribution,.gy-distribution-grid #gyCountryDistribution,.gy-distribution-grid #gyProcedureDistribution{width:100%;min-width:0;max-width:100%;}
+.gy-distribution-grid .tablewrap{width:100%;min-width:0;max-width:100%;box-sizing:border-box;}
+.gy-distribution-grid table{width:100%;min-width:0;table-layout:auto;}
+@media(max-width:850px){.gy-distribution-grid{grid-template-columns:minmax(0,1fr);}}
