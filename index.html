@@ -633,6 +633,8 @@ window.__telecomShowTab=function(name){document.querySelectorAll(".tab").forEach
    ev.preventDefault();
    ev.stopImmediatePropagation();
    var status=document.getElementById("uploadStatus");
+   var gxOnly=!!(document.getElementById("fileGX")?.files?.length)&&![ "fileAQ","filePS","fileUF" ].some(function(id){var el=document.getElementById(id);return !!(el&&el.files&&el.files.length)});
+   if(gxOnly){ev.preventDefault();ev.stopImmediatePropagation();if(status)status.textContent="Menampilkan hasil analisis Gx yang sudah selesai…";if(typeof window.__telecomShowTab==="function")window.__telecomShowTab("gx");btn.disabled=false;btn.innerHTML="<span>↗</span> OPEN GX ANALYSIS";return;}
    if(status)status.textContent="Klik Analyze diterima browser; memulai proses analisis…";
    btn.disabled=true;
    try{
