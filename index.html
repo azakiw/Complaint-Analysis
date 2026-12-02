@@ -457,6 +457,12 @@ function renderBadDataExtraCharts(rows){
    });
    const names=[...top,"Other combinations"];
    const colors=["#2563eb","#0f9d9a","#d97706","#dc5252","#8b5cf6","#94a3b8"];
+   const bucketTotals=bucketKeys.map(t=>[...buckets.get(t).values()].reduce((sum,v)=>sum+v,0)).filter(v=>v>0).sort((a,b)=>a-b);
+   // Batasi skala pada persentil ke-90 agar pola traffic normal tetap terbaca.
+   // Spike besar boleh terpotong di bagian atas; nilai aslinya tetap tersedia di tooltip dan daily summary.
+   const visibleTrafficMax=bucketTotals.length
+    ?Math.max(1,bucketTotals[Math.min(bucketTotals.length-1,Math.floor((bucketTotals.length-1)*0.90))])
+    :1;
    const datasets=names.map((name,i)=>({
     label:name,
     data:bucketKeys.map(t=>buckets.get(t).get(name)||0),
@@ -489,7 +495,7 @@ function renderBadDataExtraCharts(rows){
      },
      scales:{
       x:{stacked:true,title:{display:true,text:"Waktu transaksi · interval 5 menit"},ticks:{maxTicksLimit:12,autoSkip:true,maxRotation:0,minRotation:0}},
-      y:{stacked:true,beginAtZero:true,title:{display:true,text:"Total traffic (KB)"},ticks:{callback:v=>Number(v).toLocaleString("id-ID")}}
+      y:{stacked:true,beginAtZero:true,min:0,max:visibleTrafficMax,title:{display:true,text:"Total traffic (KB) · skala fokus (P90)"},ticks:{callback:v=>Number(v).toLocaleString("id-ID")}}
      }
     });
    }
