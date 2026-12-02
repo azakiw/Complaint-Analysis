@@ -133,7 +133,14 @@ const val=(r,...keys)=>{for(const k of keys){if(r&&r[k]!==undefined&&r[k]!==null
 const num=v=>{if(v===null||v===undefined||v===""||v==="--")return null;const n=Number(String(v).replace(/,/g,""));return Number.isFinite(n)?n:null};
 const fmt=v=>v===null||v===undefined?"—":Number(v).toLocaleString("id-ID");
 const dateShort=v=>{if(!v||v==="—")return "—";return String(v).replace("T"," ").replace(/\.\d+$/,"")};
-function rowsFromWorkbook(wb){for(const name of wb.SheetNames){const sh=wb.Sheets[name];const rows=XLSX.utils.sheet_to_json(sh,{defval:null,raw:false});if(rows.length&&rows.some(r=>Object.keys(r).some(k=>/^(start.?time|event.?time|timestamp|cell.?name|last.?cell.?name|serving.?cell|imsi|supi|subscriber.?id|ue.?id|msisdn)$/i.test(k.trim()))))return rows}return []}
+function rowsFromWorkbook(wb){
+ const norm=k=>String(k??"").replace(/^\\uFEFF/,"").replace(/[\\u00A0\\u200B]/g," ").trim().toLowerCase().replace(/[^a-z0-9]/g,"");
+ const sheets=wb.SheetNames.map(name=>{const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{defval:null,raw:false});const keys=rows.length?Object.keys(rows[0]).map(norm):[];const has=(...names)=>names.some(n=>keys.includes(norm(n)));const aqScore=[has("Start Time","Event Time","Transaction Time"),has("QCI","QoS Class Identifier"),has("Protocol Category","Protocol"),has("SQI","Assistance Quality Index"),has("RAT","Radio Access Technology"),has("Total Traffic(KB)","Total Traffic (KB)"),has("Client Side Round Trip Time (ms)"),has("Server Side Round Trip Time (ms)")].filter(Boolean).length;const generic=keys.filter(k=>["starttime","eventtime","timestamp","cellname","lastcellname","servingcell","imsi","supi","subscriberid","ueid","msisdn"].includes(k)).length;return {name,rows,aqScore,generic}});
+ const aq=sheets.filter(x=>x.aqScore>=5).sort((a,b)=>b.aqScore-a.aqScore);
+ if(aq.length)return aq[0].rows;
+ const valid=sheets.filter(x=>x.rows.length&&x.generic>=1).sort((a,b)=>b.generic-a.generic);
+ return valid.length?valid[0].rows:(sheets.find(x=>x.rows.length)||{}).rows||[];
+}
 function firstNonEmptySheet(wb){for(const name of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{defval:null,raw:false});if(rows.length)return rows}return []}
 async function readFile(file){const buf=await file.arrayBuffer();const wb=XLSX.read(buf,{type:"array",cellDates:false});const detected=rowsFromWorkbook(wb);return detected.length?detected:firstNonEmptySheet(wb)}
 async function readImsiFile(file){
