@@ -426,7 +426,7 @@ function renderBadDataExtraCharts(rows){
   else{
    const hourKey=r=>{const t=hour(r[timeK]);return t?t.slice(0,13)+":00":null;};
    const cleaned=v=>{const z=String(v??"").trim();return !z||/^[-–—]+$/.test(z)||/^(n\/a|na|null|undefined)$/i.test(z)?"Unknown":z;};
-   const records=rawRows.map(r=>({h:hourKey(r),rat:cleaned(r[rt])})).filter(x=>x.h);
+   const records=rawRows.map(r=>({t:hour(r[timeK]),h:hourKey(r),rat:cleaned(r[rt])})).filter(x=>x.h&&x.t);
    const hours=[...new Set(records.map(x=>x.h))].sort();
    const rank=[...new Set(records.map(x=>x.rat))].map(n=>({n,c:records.filter(x=>x.rat===n).length})).sort((a,b)=>b.c-a.c);
    const main=rank.slice(0,5).map(x=>x.n),cats=[...main,...(rank.length>5?["Other"]:[])];
