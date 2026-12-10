@@ -462,7 +462,7 @@ function renderBadDataExtraCharts(rows){
  if(domEl){
   const cellField=field(["Last Cell Name","Last Cellname","Cell Name","Cellname"]);
   const siteField=field(["Site Name","Serving Site","Serving Site Name","Site"]);
-  const countTop=key=>{if(!key)return [];const m=new Map();rawRows.forEach(r=>{const v=String(r[key]??"").trim();if(v&&v!=="—"&&!/^n\/a$/i.test(v))m.set(v,(m.get(v)||0)+1)});return [...m.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5)};
+  const countTop=key=>{if(!key)return [];const m=new Map();rawRows.forEach(r=>{const v=String(r[key]??"").trim();if(!v||v==="—"||/^[-–—]+$/.test(v)||/^(n\/a|na|null|undefined|no data)$/i.test(v))return;m.set(v,(m.get(v)||0)+1)});return [...m.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5)};
   const cells=countTop(cellField),sites=countTop(siteField);
   const renderRank=(title,items)=>'<div class="qci-daily-heading">'+title+'</div>'+ (items.length?'<div class="qci-daily-grid">'+items.map((x,i)=>'<div class="qci-daily-item"><span>#'+(i+1)+' · '+esc(x[0])+'</span><b>'+x[1].toLocaleString("id-ID")+' records</b></div>').join("")+'</div>':'<div class="empty">Kolom tidak tersedia atau tidak ada nilai valid.</div>');
   domEl.innerHTML=renderRank("Dominant Cell Name (Last Cell Name)",cells)+renderRank("Dominant Site Serving (Site Name)",sites);
