@@ -435,7 +435,27 @@ function renderBadDataExtraCharts(rows){
    const multi=hours.length>1&&hours.some(h=>h.slice(0,10)!==hours[0].slice(0,10));
    const labels=hours.map(h=>multi?h.slice(5,10)+" "+h.slice(11,16):h.slice(11,16));
    if(!records.length)ratTrendEl.parentElement.innerHTML='<div class="empty">Tidak ada record Bad Data (SQI 1–2) dengan waktu valid.</div>';
-   else chart("badRatTrendChart","bar",labels,ds,{plugins:{legend:{position:"bottom",labels:{boxWidth:10}},tooltip:{callbacks:{footer:items=>"Total bad records: "+items.reduce((a,x)=>a+(x.parsed.y||0),0)}}},scales:{x:{stacked:true,ticks:{maxTicksLimit:16,maxRotation:45}},y:{stacked:true,beginAtZero:true,title:{display:true,text:"Bad Data records (SQI 1–2)"},ticks:{precision:0}}}});
+   else{
+    chart("badRatTrendChart","bar",labels,ds,{plugins:{legend:{position:"bottom",labels:{boxWidth:10}},tooltip:{callbacks:{footer:items=>"Total records: "+items.reduce((a,x)=>a+(x.parsed.y||0),0)}}},scales:{x:{stacked:true,ticks:{maxTicksLimit:16,maxRotation:45}},y:{stacked:true,beginAtZero:true,title:{display:true,text:"RAW records"},ticks:{precision:0}}}});
+    const canvas=ratTrendEl,instance=state.charts["badRatTrendChart"];
+    const detailId="badRatMinuteDetail";
+    if(canvas&&!document.getElementById(detailId))canvas.parentElement.insertAdjacentHTML("afterend",'<div id="'+detailId+'" class="qci-daily-traffic" style="display:none;margin-top:12px"></div>');
+    if(instance){
+     instance.options.onClick=(evt,elements)=>{
+      const hit=elements&&elements.length?elements:instance.getElementsAtEventForMode(evt,"index",{intersect:false},true);
+      if(!hit.length)return;
+      const ix=hit[0].index,selectedHour=hours[ix],subset=records.filter(x=>x.h===selectedHour);
+      const minuteMap=new Map();subset.forEach(x=>{const minute=x.t?x.t.slice(0,16):x.h.slice(0,13)+":00";if(!minuteMap.has(minute))minuteMap.set(minute,new Map());const mm=minuteMap.get(minute);mm.set(x.rat,(mm.get(x.rat)||0)+1)});
+      const minuteLabels=[...minuteMap.keys()].sort(),detailCats=[...new Set(subset.map(x=>x.rat))].sort((a,b)=>subset.filter(x=>x.rat===b).length-subset.filter(x=>x.rat===a).length),detailTop=detailCats.slice(0,5),detailNames=[...detailTop,...(detailCats.length>5?["Other"]:[])];
+      const detailDs=detailNames.map((name,i)=>({label:name,data:minuteLabels.map(m=>{const mm=minuteMap.get(m);return name==="Other"?[...mm.entries()].filter(([k])=>!detailTop.includes(k)).reduce((a,[,v])=>a+v,0):(mm.get(name)||0)}),backgroundColor:colors[i%colors.length],stack:"minuteRAT"}));
+      const box=document.getElementById(detailId);box.style.display="block";box.innerHTML='<div class="qci-daily-heading">RAT per minute · '+selectedHour+' <button type="button" id="closeRatMinute" style="float:right">Close</button></div><div style="height:300px"><canvas id="badRatMinuteChart"></canvas></div>';
+      document.getElementById("closeRatMinute").onclick=()=>{box.style.display="none";if(state.charts.badRatMinuteChart){state.charts.badRatMinuteChart.destroy();delete state.charts.badRatMinuteChart}};
+      chart("badRatMinuteChart","bar",minuteLabels,detailDs,{plugins:{legend:{position:"bottom",labels:{boxWidth:10}},tooltip:{callbacks:{footer:items=>"Minute total: "+items.reduce((a,x)=>a+(x.parsed.y||0),0)}}},scales:{x:{stacked:true,ticks:{maxTicksLimit:30,maxRotation:45}},y:{stacked:true,beginAtZero:true,title:{display:true,text:"RAW records"},ticks:{precision:0}}}});
+      box.scrollIntoView({behavior:"smooth",block:"nearest"});
+     };
+     instance.update();
+    }
+   }
   }
  }
  const domEl=document.getElementById("badDominantCellSite");
