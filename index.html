@@ -1012,11 +1012,10 @@ function renderApplicationDynamicReport(){
  if(!gy.length)actions.push("Gy belum diupload; status online charging tidak dapat divalidasi.");
  actions.push("Interpretasi hanya berlaku untuk subscriber, periode dan cakupan file yang diupload. Timestamp-only association bukan bukti kausal; data hilang tidak dianggap nol atau normal.");
  $("appDynActions").innerHTML='<ul>'+actions.map(x=>'<li>'+escv(x)+'</li>').join("")+'</ul>';
- renderApplicationDynamicReport();
 }
 window.__telecomRenderApplicationCorrelation=renderApplicationCorrelation;
-window.addEventListener("telecom:analysis-rendered",renderApplicationCorrelation);
-window.addEventListener("telecom:correlation-source-updated",renderApplicationCorrelation);
+window.addEventListener("telecom:analysis-rendered",()=>{renderApplicationCorrelation();renderApplicationDynamicReport();});
+window.addEventListener("telecom:correlation-source-updated",()=>{renderApplicationCorrelation();renderApplicationDynamicReport();});
 window.renderAll=renderAll;
 window.__telecomShowTab=function(name){document.querySelectorAll(".tab").forEach(x=>{const active=x.dataset.tab===name;x.classList.toggle("active",active);x.setAttribute("aria-selected",active?"true":"false")});document.querySelectorAll(".tabpage").forEach(x=>x.classList.toggle("hidden",x.id!=="tab-"+name));if(name!=="data"&&window.__telecomMapInvalidate)setTimeout(window.__telecomMapInvalidate,100);if(name==="appcorrelation")requestAnimationFrame(()=>Object.entries(state.charts).forEach(([id,c])=>{if(id.startsWith("appCorrChart")&&c)c.resize()}))};document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>window.__telecomShowTab(b.dataset.tab)));
 })();}catch(e){console.error("Telecom dashboard startup error",e);var s=document.getElementById("uploadStatus");if(s)s.textContent="APP STARTUP ERROR: "+(e&&e.message?e.message:String(e));var b=document.getElementById("analyzeBtn");if(b)b.disabled=true;}</script>
