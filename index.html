@@ -38,6 +38,79 @@
 <div id="appCorrelationStatus" class="notice">Menunggu data AQ, PS, IMSI Trace, Gx dan Gy.</div>
 <div id="appCorrelationSections">
 <section class="panel app-correlation-panel"><div class="paneltitle">Speedtest<small id="appCorrMeta0">Menunggu data</small></div><div id="appCorrKpi0" class="kpi-grid"></div><article class="panel"><div class="paneltitle">Event timestamp timeline <small>Per kejadian · sumber dan waktu aktual</small></div><div class="chartbox app-correlation-chart"><canvas id="appCorrChart0"></canvas></div></article><article class="panel"><div class="paneltitle">Correlated event detail <small>Chronological event list · correlation basis shown per row</small></div><div class="tablewrap tall"><table id="appCorrTable0"><thead><tr><th>Timestamp</th><th>Source</th><th>Event / status</th><th>Subscriber / session match</th><th>Site / cell</th><th>Correlation basis</th></tr></thead><tbody></tbody></table></div></article></section><section class="panel app-correlation-panel"><div class="paneltitle">WhatsApp VoIP<small id="appCorrMeta1">Menunggu data</small></div><div id="appCorrKpi1" class="kpi-grid"></div><article class="panel"><div class="paneltitle">Event timestamp timeline <small>Per kejadian · sumber dan waktu aktual</small></div><div class="chartbox app-correlation-chart"><canvas id="appCorrChart1"></canvas></div></article><article class="panel"><div class="paneltitle">Correlated event detail <small>Chronological event list · correlation basis shown per row</small></div><div class="tablewrap tall"><table id="appCorrTable1"><thead><tr><th>Timestamp</th><th>Source</th><th>Event / status</th><th>Subscriber / session match</th><th>Site / cell</th><th>Correlation basis</th></tr></thead><tbody></tbody></table></div></article></section><section class="panel app-correlation-panel"><div class="paneltitle">Skype<small id="appCorrMeta2">Menunggu data</small></div><div id="appCorrKpi2" class="kpi-grid"></div><article class="panel"><div class="paneltitle">Event timestamp timeline <small>Per kejadian · sumber dan waktu aktual</small></div><div class="chartbox app-correlation-chart"><canvas id="appCorrChart2"></canvas></div></article><article class="panel"><div class="paneltitle">Correlated event detail <small>Chronological event list · correlation basis shown per row</small></div><div class="tablewrap tall"><table id="appCorrTable2"><thead><tr><th>Timestamp</th><th>Source</th><th>Event / status</th><th>Subscriber / session match</th><th>Site / cell</th><th>Correlation basis</th></tr></thead><tbody></tbody></table></div></article></section><section class="panel app-correlation-panel"><div class="paneltitle">Microsoft Teams<small id="appCorrMeta3">Menunggu data</small></div><div id="appCorrKpi3" class="kpi-grid"></div><article class="panel"><div class="paneltitle">Event timestamp timeline <small>Per kejadian · sumber dan waktu aktual</small></div><div class="chartbox app-correlation-chart"><canvas id="appCorrChart3"></canvas></div></article><article class="panel"><div class="paneltitle">Correlated event detail <small>Chronological event list · correlation basis shown per row</small></div><div class="tablewrap tall"><table id="appCorrTable3"><thead><tr><th>Timestamp</th><th>Source</th><th>Event / status</th><th>Subscriber / session match</th><th>Site / cell</th><th>Correlation basis</th></tr></thead><tbody></tbody></table></div></article></section>
+
+<section class="panel app-correlation-panel" id="applicationCaseFindings">
+ <div class="pageintro"><div><div class="eyebrow">DEEP-DIVE REPORT · SOURCE-BASED FINDINGS</div><h2>Application Experience – Integrated Analysis</h2><p>Snapshot analisis dari enam file yang diperiksa untuk IMSI yang sama, periode 15–16 Desember 2026. Bagian ini adalah hasil investigasi dataset tersebut; unggahan dataset lain tidak otomatis mengubah angka snapshot.</p></div><span class="tag amber">CASE SNAPSHOT · 15 DEC 2026</span></div>
+ <div class="notice"><b>Executive summary</b><span>Ditemukan indikasi kuat penurunan kualitas radio yang bertepatan dengan pengalaman buruk WhatsApp IM dan Microsoft Teams, terutama RSRQ yang sangat rendah. WhatsApp VoIP juga memiliki bukti langsung impairment media berupa packet loss dan jitter pada UFDR. Tidak ditemukan kegagalan signaling PS, handover, Gx, maupun Gy pada export yang diperiksa. Skype tidak memiliki transaksi pada data AQ sehingga tidak dapat dinilai. Temuan menunjukkan korelasi dan indikasi, bukan bukti tunggal penyebab end-to-end.</span></div>
+ <div class="kpi-grid">
+  <div class="kpi"><div class="kpi-label">AQ RECORDS</div><div class="kpi-value">274</div><div class="kpi-sub">1 IMSI · 15 Dec 10:41–11:59</div></div>
+  <div class="kpi"><div class="kpi-label">BAD SQI 1–2</div><div class="kpi-value">4</div><div class="kpi-sub">2 app events + 2 other/unknown</div></div>
+  <div class="kpi"><div class="kpi-label">PS PROCEDURES</div><div class="kpi-value">746 / 746</div><div class="kpi-sub">All Success</div></div>
+  <div class="kpi"><div class="kpi-label">GX / GY</div><div class="kpi-value">100%</div><div class="kpi-sub">744 Gx + 627 Gy Success</div></div>
+ </div>
+ <article class="panel"><div class="paneltitle">Application-level findings <small>Assistance Quality Detail</small></div>
+  <div class="tablewrap"><table><thead><tr><th>Application</th><th>Records</th><th>SQI distribution</th><th>Finding</th></tr></thead><tbody>
+   <tr><td>WhatsApp</td><td>65</td><td>SQI2: 1 · SQI3: 7 · SQI4: 15 · SQI5: 42</td><td>1 WhatsApp_IM SQI2 at 10:48:16–10:48:32; 3 WhatsApp_VoIP transactions, all SQI5.</td></tr>
+   <tr><td>Microsoft Teams</td><td>33</td><td>SQI2: 1 · SQI3: 1 · SQI4: 5 · SQI5: 26</td><td>1 MicrosoftTeams_IM SQI2 at 11:23:33–11:23:37.</td></tr>
+   <tr><td>Speedtest</td><td>5</td><td>SQI4: 2 · SQI5: 3</td><td>No SQI1/2. One test recorded DL 93,942.27 Kbps; other test values vary substantially.</td></tr>
+   <tr><td>Skype</td><td>0</td><td>No records</td><td>Not observed in AQ; quality cannot be concluded.</td></tr>
+   <tr><td>Other / unknown</td><td>2</td><td>SQI1: 2</td><td>Unknown app SQI1 at 11:03:52; AppleMap SQI1 at 10:48:02 (outside target app list).</td></tr>
+  </tbody></table></div>
+ </article>
+ <article class="panel"><div class="paneltitle">Critical event timeline <small>Time correlation across AQ, LTE MR, UFDR and session records</small></div>
+  <div class="tablewrap"><table><thead><tr><th>Time · 15 Dec</th><th>Application / event</th><th>Radio / media evidence</th><th>Other source correlation</th><th>Assessment</th></tr></thead><tbody>
+   <tr><td>10:41:47–10:44:05</td><td>Speedtest, 5 records; SQI4–5</td><td>59 serving-cell MR samples in window; 15/52 valid RSRQ samples &lt; -16 dB; median RSRP -87 dBm, RSRQ -13.5 dB.</td><td>48 PS events, all Success; Gx 28 Success, Gy 4 Success.</td><td>No bad SQI observed despite some poor RSRQ samples.</td></tr>
+   <tr><td>10:48:02–10:48:32</td><td>AppleMap SQI1 and WhatsApp_IM SQI2 (5G)</td><td>WhatsApp window: 24/26 valid MR RSRQ samples &lt; -16 dB; median RSRP -100 dBm, RSRQ -19.25 dB. MR cells include Tawang/Kosambi cluster; AQ cell blank.</td><td>14 PS events around WhatsApp event, all Success; 8 Gx Success, no Gy event in ±120s.</td><td><b>Strong RF quality correlation</b>; nearby AppleMap SQI1 suggests broader app experience degradation.</td></tr>
+   <tr><td>11:02:13–11:02:34</td><td>WhatsApp VoIP UFDR slices</td><td>First slice: DL jitter 95 ms, 69 DL lost packets, max DL packet interval jitter 1,735 ms. Next slice: 100 UL lost packets; Predict Result 3 = Uplink Poor Quality (0.5708), Valid Flag 3 Abnormal.</td><td>AQ WhatsApp_VoIP sessions overlap; PS events all Success.</td><td><b>Direct media impairment evidence</b>; source may be radio, transport or remote endpoint.</td></tr>
+   <tr><td>11:03:52–11:15:52</td><td>Unknown app SQI1, 4G</td><td>Cell 12JKU0056_VIP_PLUIT_KARANG_JK_L9_3; 7 MR samples, 4/7 RSRQ &lt; -16 dB; median RSRP -81 dBm, RSRQ -16.5 dB.</td><td>3 PS events, all Success; Gx 4 Success.</td><td>RF quality indication, but app identity is unavailable.</td></tr>
+   <tr><td>11:23:33–11:23:37</td><td>MicrosoftTeams_IM SQI2, 4G</td><td>Cell 12JKP0085_VIP_MI_STTNABANG1_L18_13; 31/31 valid MR RSRQ samples = -20 dB; median RSRP -91 dBm.</td><td>8 PS events, all Success; Gx 4 Success, no Gy event in ±120s.</td><td><b>Strongest RF correlation</b>; Client RTT 236 ms vs Server RTT 40 ms.</td></tr>
+   <tr><td>11:39:08–11:46:23</td><td>WhatsApp VoIP later session, 4G</td><td>Second MR window median RSRP -73 dBm, RSRQ -10 dB; no RSRQ &lt; -16 dB in available samples. UFDR slices show no packet loss and average jitter 0 in later records, though interval/jitter-event counters merit monitoring.</td><td>PS 7 Success; Gy 6 Success.</td><td>Later session does not reproduce the same impairment in the available samples.</td></tr>
+  </tbody></table></div>
+ </article>
+ <div class="chartgrid">
+  <article class="panel"><div class="paneltitle">LTE serving-cell RF evidence <small>Same IMSI · Neighbor excluded · N/A excluded</small></div>
+   <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">SERVING CELL ROWS</div><div class="kpi-value">26,870</div></div>
+    <div class="kpi"><div class="kpi-label">VALID RSRP / RSRQ</div><div class="kpi-value">9,684</div></div>
+    <div class="kpi"><div class="kpi-label">RSRP &lt; -110 dBm</div><div class="kpi-value">222 · 2.29%</div></div>
+    <div class="kpi"><div class="kpi-label">RSRQ &lt; -16 dB</div><div class="kpi-value">2,995 · 30.93%</div></div>
+    <div class="kpi"><div class="kpi-label">UL DM SINR &lt; 0 dB</div><div class="kpi-value">69 / 7,720</div></div>
+    <div class="kpi"><div class="kpi-label">MEDIAN RSRP</div><div class="kpi-value">-81 dBm</div></div>
+   </div>
+   <p class="muted">RSRQ lebih sering bermasalah dibanding RSRP pada dataset ini. Ini lebih konsisten dengan dugaan degradasi kualitas/interferensi atau load daripada kesimpulan coverage-only. DL SINR numerik tidak tersedia untuk IMSI ini.</p>
+  </article>
+  <article class="panel"><div class="paneltitle">PS / mobility / Diameter validation <small>What was and was not observed</small></div>
+   <ul>
+    <li>PS Session Query: 746/746 Procedure Status Success.</li>
+    <li>94 X2 Based Handover, seluruhnya Success.</li>
+    <li>Tidak ditemukan Cause 21, RLF, atau handover failure.</li>
+    <li>Satu Cause Description “20 User inactivity” pada UE Context Release; bukan indikasi failure.</li>
+    <li>Gx: 744/744 Success dan 2001 DIAMETER_SUCCESS.</li>
+    <li>Gy: 627/627 Success dan 2001 DIAMETER_SUCCESS.</li>
+   </ul>
+   <div class="notice"><b>Interpretasi</b><span>Tidak ada bukti kegagalan signaling, mobility atau Diameter pada export ini. Keberhasilan transaksi tidak membuktikan bahwa AMBR, policy rule, charging configuration, throughput cap, atau seluruh jalur layanan sudah optimal.</span></div>
+  </article>
+ </div>
+ <article class="panel"><div class="paneltitle">Root-cause assessment <small>Evidence strength and validation status</small></div>
+  <div class="tablewrap"><table><thead><tr><th>Hypothesis</th><th>Evidence</th><th>Confidence</th><th>Validation / next action</th></tr></thead><tbody>
+   <tr><td>Radio quality degradation (RSRQ)</td><td>WhatsApp SQI2: 24/26 RSRQ &lt; -16 dB; Teams SQI2: 31/31 RSRQ = -20 dB.</td><td><span class="tag green">Strong indication</span></td><td>Prioritaskan audit cell 12JKP0085_VIP_MI_STTNABANG1_L18_13: DL PRB, UL interference, RSRQ/SINR, load, scheduler, neighbor relation dan alarm.</td></tr>
+   <tr><td>WhatsApp VoIP media impairment</td><td>UFDR menunjukkan 69 DL lost packets, 100 UL lost packets pada slice berikutnya, DL jitter 95 ms dan Predict Result 3 Uplink Poor Quality.</td><td><span class="tag green">Direct evidence</span></td><td>Periksa RTP sequence/loss per arah, jitter buffer, UL scheduling, RLC retransmission, transport path dan remote endpoint.</td></tr>
+   <tr><td>Mobility / handover disruption</td><td>Ada beberapa handover di window terkait, namun 94 X2 handover berhasil dan tidak ada HO failure/RLF/Cause 21.</td><td><span class="tag amber">Not established</span></td><td>Periksa event-level HO timing dan ping-pong; jangan simpulkan mobility failure dari HO yang sukses.</td></tr>
+   <tr><td>Gx/Gy charging or policy failure</td><td>Semua 744 Gx dan 627 Gy records Success / DIAMETER_SUCCESS.</td><td><span class="tag amber">Not observed</span></td><td>Jika throughput tetap menjadi keluhan, audit APN AMBR, subscriber profile, PCC rules, QoS/ARP dan charging policy.</td></tr>
+   <tr><td>Coverage-only issue</td><td>RSRP median relatif lebih baik daripada RSRQ; hanya 2.29% valid samples RSRP &lt; -110 dBm.</td><td><span class="tag amber">Less supported</span></td><td>Validasi dengan SINR, interference, PRB utilization dan drive-test; jangan mengesampingkan coverage sepenuhnya.</td></tr>
+  </tbody></table></div>
+ </article>
+ <article class="panel"><div class="paneltitle">Executive recommendations <small>Prioritized engineering actions</small></div>
+  <ol>
+   <li><b>Priority 1 – RF audit:</b> cell 12JKP0085_VIP_MI_STTNABANG1_L18_13 pada periode 11:23; cek DL PRB, UL interference, RSRQ, SINR, traffic/load, scheduler dan alarm.</li>
+   <li><b>Priority 2 – Tawang/Kosambi:</b> telusuri RSRQ buruk sekitar 10:48, serving-cell transitions dan neighbor relation pada cluster yang muncul di LTE MR.</li>
+   <li><b>Priority 3 – VoIP media:</b> cocokkan RTP sequence, UL/DL packet loss, jitter-buffer, transport path, RLC retransmission dan endpoint untuk slice 11:02:13–11:02:34.</li>
+   <li><b>Priority 4 – Policy / throughput:</b> validasi APN AMBR dan PCC/QoS hanya bila masalah throughput berulang; tidak ada Diameter failure pada data ini.</li>
+   <li><b>Priority 5 – Data completeness:</b> kumpulkan Skype AQ/UFDR dan IMSI Trace terpisah bila ingin menilai Skype atau memastikan urutan mobility lebih detail.</li>
+  </ol>
+ </article>
+ <div class="notice"><b>Scope & limitations</b><span>Analisis ini hanya mencakup satu IMSI dan rentang data yang tersedia. LTE MR digunakan sebagai bukti RF serving-cell; Neighbor rows dan nilai N/A dikecualikan. Tidak ada file IMSI Trace terpisah pada batch ini. Skype tidak muncul pada AQ. Karena tidak ada capture RTP end-to-end/transport telemetry, sumber packet loss belum dapat diisolasi. Angka snapshot di atas tidak berubah otomatis ketika file lain diunggah; gunakan correlation timeline di atas untuk hasil korelasi dinamis dari file yang sedang dimuat.</span></div>
+</section>
 </div></section><section id="tab-data" class="tabpage">
 <div class="pageintro"><div><div class="eyebrow">APPLICATION / DATA SESSION</div><h2>Bad Data Experience</h2><p>Bad data hanya dihitung dari SQI 1 dan SQI 2. Trend menampilkan nilai SQI terhadap waktu.</p></div><span class="tag amber">SQI 1–2</span></div>
 <article class="panel roaming-combined-panel"><div class="paneltitle">Roaming <small>Hourly distribution · 100% stacked · share of records</small></div><div class="roaming-combined-grid"><section class="roaming-chart-item"><h3>Roaming Operator</h3><div class="chartbox"><canvas id="badHourlyRoamingOperatorChart"></canvas></div></section><section class="roaming-chart-item"><h3>Roaming Country</h3><div class="chartbox"><canvas id="badHourlyRoamingCountryChart"></canvas></div></section><section class="roaming-chart-item"><h3>APN</h3><div class="chartbox"><canvas id="badHourlyApnChart"></canvas></div></section><section class="roaming-chart-item"><h3>Roaming Direction</h3><div class="chartbox"><canvas id="badHourlyRoamingDirectionChart"></canvas></div></section></div></article>
