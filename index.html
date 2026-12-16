@@ -815,7 +815,7 @@ function renderWhatsAppVoipExperience(d){
 function renderApplicationCorrelation(){
  const aq=state.files.AQ?.rows||[],ps=state.files.PS?.rows||[],uf=state.files.UF?.rows||[],imsi=state.files.IMSI?.rows||[],gx=window.__telecomGxRows||[],gy=window.__telecomGyRows||[];
  const norm=s=>String(s??"").toLowerCase().replace(/[^a-z0-9]/g,""),field=(rows,cands)=>findField(rows,cands),read=(r,rows,cands)=>{const k=field(rows,cands);return k?r[k]:null};
- const stamp=v=>{if(v===null||v===undefined||String(v).trim()==="")return null;if(v instanceof Date)return isNaN(v)?null:v.getTime();const s=String(v).trim();const m=s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);let d;if(m){const a=+m[1],b=+m[2],y=+m[3];d=a>12?new Date(y,b-1,a,+(m[4]||0),+(m[5]||0),+(m[6]||0)):new Date(y,b-1,a,+(m[4]||0),+(m[5]||0),+(m[6]||0));}else d=new Date(s);return isNaN(d)?null:d.getTime()};
+ const stamp=v=>{if(v===null||v===undefined||String(v).trim()==="")return null;if(v instanceof Date)return isNaN(v)?null:v.getTime();if(typeof v==="number"&&v>20000&&v<80000)return Math.round((v-25569)*86400000);const s=String(v).trim();const m=s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);let d;if(m){const a=+m[1],b=+m[2],y=+m[3];d=a>12?new Date(y,b-1,a,+(m[4]||0),+(m[5]||0),+(m[6]||0)):new Date(y,b-1,a,+(m[4]||0),+(m[5]||0),+(m[6]||0));}else d=new Date(s);return isNaN(d)?null:d.getTime()};
  const idFields=["IMSI","SUPI","Subscriber ID","Subscriber Identity","MSISDN","User Name","User-Name","Subscription-Id-Data","Subscription ID","IMEI","GUTI","Session-Id","Session ID","Charging ID"];
  const identity=(r,rows)=>{const values={};for(const k of idFields){const f=field(rows,[k]);if(f&&r[f]!==null&&String(r[f]).trim()&&String(r[f]).trim()!=="—")values[norm(k)]=norm(r[f])}return Object.keys(values).length?values:null};
  const cell=(r,rows)=>read(r,rows,["Last Cell Name","Cell Name","Serving Cell Name","Cell Identity"]);
@@ -827,7 +827,7 @@ function renderApplicationCorrelation(){
   {name:"Skype",rx:/skype/i},
   {name:"Microsoft Teams",rx:/microsoft\s*teams|teams/i}
  ];
- const aqApp=field(aq,["APP Name","Application Name","Application","App Name","Service Name","Transaction Type"]);
+ const aqAppFields=["APP Name","Application Name","Application","App Name","Service Name","Transaction Type","Protocol Category"].map(k=>field(aq,[k])).filter((v,i,a)=>v&&a.indexOf(v)===i);
  const aqTime=field(aq,["Start Time","Event Time","Transaction Time","Timestamp","Date Time"]);
  const aqBad=aq.filter(r=>{const v=num(read(r,aq,["SQI","Assistance Quality Index","Service Quality Index"]));return v===1||v===2});
  const psTime=field(ps,["Start Time","Event Time","Timestamp","Time"]),psCause=field(ps,["Cause Description","Cause Code","Cause"]),psProc=field(ps,["Procedure Type","Event Type","Procedure Name"]),psStatus=field(ps,["Procedure Status","Status","Result"]);
@@ -841,7 +841,7 @@ function renderApplicationCorrelation(){
  const fmtTime=t=>new Date(t).toLocaleString("id-ID",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
  const total={apps:0,events:0,signal:0,imsi:0,gx:0,gy:0,uf:0,strong:0};
  apps.forEach((app,i)=>{
-  const baseAq=aqBad.filter(r=>app.rx.test(String(aqApp?r[aqApp]??"": ""))).map(r=>({r,rows:aq,t:stamp(aqTime?r[aqTime]:null),source:"Bad Data · AQ",label:"Bad Data · SQI "+read(r,aq,["SQI"]),id:identity(r,aq),cell:cell(r,aq),site:site(r,aq)})).filter(x=>x.t!==null);
+  const baseAq=aqBad.filter(r=>app.rx.test(aqAppFields.map(k=>String(r[k]??"")).join(" "))).map(r=>({r,rows:aq,t:stamp(aqTime?r[aqTime]:null),source:"Bad Data · AQ",label:"Bad Data · SQI "+read(r,aq,["SQI"]),id:identity(r,aq),cell:cell(r,aq),site:site(r,aq)})).filter(x=>x.t!==null);
   const base=i===1?[...baseAq,...ufEvents]:baseAq;
   const all=[...signal,...imsiEvents,...gxEvents,...gyEvents,...(i===1?ufEvents:[])];
   const events=[],seen=new Set();
