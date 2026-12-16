@@ -1014,10 +1014,22 @@ function renderApplicationDynamicReport(){
  $("appDynActions").innerHTML='<ul>'+actions.map(x=>'<li>'+escv(x)+'</li>').join("")+'</ul>';
 }
 window.__telecomRenderApplicationCorrelation=renderApplicationCorrelation;
-window.addEventListener("telecom:analysis-rendered",()=>{renderApplicationCorrelation();renderApplicationDynamicReport();});
-window.addEventListener("telecom:correlation-source-updated",()=>{renderApplicationCorrelation();renderApplicationDynamicReport();});
+window.__telecomRenderApplicationDynamicReport=function(){
+ try{renderApplicationDynamicReport();}
+ catch(err){
+  console.error("Application Dynamic Report render failed",err);
+  const box=document.getElementById("appDynMeta");
+  if(box)box.innerHTML='<b>Dynamic report render error</b><span>'+esc(String(err&&err.message||err))+' · Periksa Console untuk detail teknis.</span>';
+ }
+};
+function refreshApplicationCorrelation(){
+ try{renderApplicationCorrelation();}catch(err){console.error("Application correlation timeline failed",err);}
+ window.__telecomRenderApplicationDynamicReport();
+}
+window.addEventListener("telecom:analysis-rendered",refreshApplicationCorrelation);
+window.addEventListener("telecom:correlation-source-updated",refreshApplicationCorrelation);
 window.renderAll=renderAll;
-window.__telecomShowTab=function(name){document.querySelectorAll(".tab").forEach(x=>{const active=x.dataset.tab===name;x.classList.toggle("active",active);x.setAttribute("aria-selected",active?"true":"false")});document.querySelectorAll(".tabpage").forEach(x=>x.classList.toggle("hidden",x.id!=="tab-"+name));if(name!=="data"&&window.__telecomMapInvalidate)setTimeout(window.__telecomMapInvalidate,100);if(name==="appcorrelation")requestAnimationFrame(()=>Object.entries(state.charts).forEach(([id,c])=>{if(id.startsWith("appCorrChart")&&c)c.resize()}))};document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>window.__telecomShowTab(b.dataset.tab)));
+window.__telecomShowTab=function(name){document.querySelectorAll(".tab").forEach(x=>{const active=x.dataset.tab===name;x.classList.toggle("active",active);x.setAttribute("aria-selected",active?"true":"false")});document.querySelectorAll(".tabpage").forEach(x=>x.classList.toggle("hidden",x.id!=="tab-"+name));if(name!=="data"&&window.__telecomMapInvalidate)setTimeout(window.__telecomMapInvalidate,100);if(name==="appcorrelation")requestAnimationFrame(()=>{refreshApplicationCorrelation();Object.entries(state.charts).forEach(([id,c])=>{if(id.startsWith("appCorrChart")&&c)c.resize()})})};document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>window.__telecomShowTab(b.dataset.tab)));
 })();}catch(e){console.error("Telecom dashboard startup error",e);var s=document.getElementById("uploadStatus");if(s)s.textContent="APP STARTUP ERROR: "+(e&&e.message?e.message:String(e));var b=document.getElementById("analyzeBtn");if(b)b.disabled=true;}</script>
 <script>
 (function(){
