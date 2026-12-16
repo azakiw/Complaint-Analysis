@@ -841,7 +841,8 @@ function renderApplicationCorrelation(){
  const fmtTime=t=>new Date(t).toLocaleString("id-ID",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
  const total={apps:0,events:0,signal:0,imsi:0,gx:0,gy:0,uf:0,strong:0};
  apps.forEach((app,i)=>{
-  const base=aqBad.filter(r=>app.rx.test(String(aqApp?r[aqApp]??"": ""))).map(r=>({r,rows:aq,t:stamp(aqTime?r[aqTime]:null),source:"Bad Data · AQ",label:"Bad Data · SQI "+read(r,aq,["SQI"]),id:identity(r,aq),cell:cell(r,aq),site:site(r,aq)})).filter(x=>x.t!==null);
+  const baseAq=aqBad.filter(r=>app.rx.test(String(aqApp?r[aqApp]??"": ""))).map(r=>({r,rows:aq,t:stamp(aqTime?r[aqTime]:null),source:"Bad Data · AQ",label:"Bad Data · SQI "+read(r,aq,["SQI"]),id:identity(r,aq),cell:cell(r,aq),site:site(r,aq)})).filter(x=>x.t!==null);
+  const base=i===1?[...baseAq,...ufEvents]:baseAq;
   const all=[...signal,...imsiEvents,...gxEvents,...gyEvents,...(i===1?ufEvents:[])];
   const events=[],seen=new Set();
   base.forEach(b=>{
@@ -856,9 +857,9 @@ function renderApplicationCorrelation(){
   const tb=document.querySelector("#appCorrTable"+i+" tbody");
   if(tb)tb.innerHTML=events.length?events.map(e=>'<tr><td>'+esc(fmtTime(e.t))+'</td><td>'+esc(e.source)+'</td><td>'+esc(e.label)+'</td><td>'+esc(e.id?Object.keys(e.id).join(", ")+": "+Object.values(e.id)[0].slice(0,5)+"•••":"Not available")+'</td><td>'+esc([e.site,e.cell].filter(Boolean).join(" / ")||"—")+'</td><td><span class="tag '+((e.basis||"").startsWith("Strong")?"green":"amber")+'">'+esc(e.basis||"Correlated")+'</span></td></tr>').join(""):'<tr><td class="empty" colspan="6">Tidak ditemukan event aplikasi SQI 1–2 dengan timestamp valid atau bukti lain dalam window ±120 detik.</td></tr>';
   const signalCount=events.filter(e=>e.source==="Bad Signal · PS").length,imsiCount=events.filter(e=>e.source==="Bad Signal · IMSI Trace").length,gxCount=events.filter(e=>e.source==="Gx").length,gyCount=events.filter(e=>e.source==="Gy").length,ufCount=events.filter(e=>e.source==="WhatsApp VoIP · UFDR").length,strong=events.filter(e=>(e.basis||"").startsWith("Strong")).length;
-  const kpi=document.getElementById("appCorrKpi"+i);if(kpi)kpi.innerHTML=[["Bad Data events",base.length],["Bad Signal · PS",signalCount],["IMSI Trace poor RF",imsiCount],["Gx matched",gxCount],["Gy matched",gyCount],...(i===1?[["UFDR media",ufCount]]:[]),["Strong identity matches",strong]].map(x=>'<div class="kpi"><div class="kpi-label">'+esc(x[0])+'</div><div class="kpi-value">'+fmt(x[1])+'</div></div>').join("");
-  const meta=document.getElementById("appCorrMeta"+i);if(meta)meta.textContent=events.length+" events · "+base.length+" Bad Data anchors · ±120 seconds";
-  total.apps+=base.length;total.events+=events.length;total.signal+=signalCount;total.imsi+=imsiCount;total.gx+=gxCount;total.gy+=gyCount;total.uf+=ufCount;total.strong+=strong;
+  const kpi=document.getElementById("appCorrKpi"+i);if(kpi)kpi.innerHTML=[["Bad Data events",baseAq.length],["Bad Signal · PS",signalCount],["IMSI Trace poor RF",imsiCount],["Gx matched",gxCount],["Gy matched",gyCount],...(i===1?[["UFDR media",ufCount]]:[]),["Strong identity matches",strong]].map(x=>'<div class="kpi"><div class="kpi-label">'+esc(x[0])+'</div><div class="kpi-value">'+fmt(x[1])+'</div></div>').join("");
+  const meta=document.getElementById("appCorrMeta"+i);if(meta)meta.textContent=events.length+" events · "+baseAq.length+" Bad Data anchors"+(i===1?" · "+ufEvents.length+" UFDR media anchors":"")+" · ±120 seconds";
+  total.apps+=baseAq.length;total.events+=events.length;total.signal+=signalCount;total.imsi+=imsiCount;total.gx+=gxCount;total.gy+=gyCount;total.uf+=ufCount;total.strong+=strong;
  });
  const status=document.getElementById("appCorrelationStatus");if(status)status.innerHTML='<b>Correlation availability</b><span>AQ: '+aq.length+' · PS: '+ps.length+' · IMSI Trace: '+imsi.length+' · Gx: '+gx.length+' · Gy: '+gy.length+' · UFDR: '+uf.length+'. Total Bad Data anchors across applications: '+total.apps+'. Matched events: '+total.events+'. Strong exact-identity matches: '+total.strong+'. Upload optional Gx, Gy and IMSI Trace files to extend evidence; no match is not proof of no network issue.</span>';
 }
