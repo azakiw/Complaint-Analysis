@@ -989,7 +989,7 @@ function renderApplicationDynamicReport(){
  const sessionIdentity=(r,rows)=>{for(const k of ["IMSI","SUPI","Subscriber ID","Subscriber Identity","MSISDN","IMEI","User ID","UE ID"]){const f=field(rows,[k]);if(f&&r[f]!==undefined&&String(r[f]).trim())return norm(r[f])}return ""};
  const sourceIdentity=(r,rows)=>sessionIdentity(r,rows);
  const getCell=(r,rows)=>valf(r,rows,["Last Cell Name","Cell Name","Serving Cell Name","Serving Cell","Cell Identity"]);
- const eventTime=(r,rows)=>parseTime(valf(r,rows,["Measurement Time","Start Time","Event Time","Timestamp","Transaction Time","Date Time","Time"]));
+ const eventTime=(r,rows)=>{if(r&&typeof r.time==="number"&&Number.isFinite(r.time))return r.time;return parseTime(valf(r,rows,["Measurement Time","Start Time","Event Time","Timestamp","Transaction Time","Date Time","Time"]))};
  const statusText=(r,rows)=>String(valf(r,rows,["Procedure Status","Transaction Status","Status","Result","Result-Code","Result Code"])??"");
  const procText=(r,rows)=>String(valf(r,rows,["Procedure Type","Procedure Name","Event Type","Transaction Type","Request Type","Command Code","Service Type"])??"");
  const causeText=(r,rows)=>String(valf(r,rows,["Cause Description","Cause Code","Cause","Result Description","Result-Code","Result Code"])??"");
