@@ -1132,7 +1132,7 @@ window.__telecomShowTab=function(name){document.querySelectorAll(".tab[data-tab]
  function activateTab(name){
   var target=document.getElementById("tab-"+name);
   if(!target)return;
-  document.querySelectorAll("nav.tabs .tab").forEach(function(t){
+  document.querySelectorAll("nav.tabs > .tab[data-tab]").forEach(function(t){
    var active=t.getAttribute("data-tab")===name;
    t.classList.toggle("active",active);
    t.setAttribute("aria-selected",active?"true":"false");
@@ -1146,14 +1146,14 @@ window.__telecomShowTab=function(name){document.querySelectorAll(".tab[data-tab]
   if(name!=="data"&&window.__telecomMapInvalidate)requestAnimationFrame(function(){window.__telecomMapInvalidate();});
  }
  document.addEventListener("click",function(ev){
-  var tab=ev.target&&ev.target.closest?ev.target.closest("nav.tabs .tab"):null;
+  var tab=ev.target&&ev.target.closest?ev.target.closest("nav.tabs > .tab[data-tab]"):null;
   if(!tab)return;
   ev.preventDefault();
   ev.stopPropagation();
   activateTab(tab.getAttribute("data-tab"));
  },true);
  window.__telecomShowTab=activateTab;
- document.querySelectorAll("nav.tabs .tab").forEach(function(tab){
+ document.querySelectorAll("nav.tabs > .tab[data-tab]").forEach(function(tab){
   tab.setAttribute("type","button");
   tab.style.cursor="pointer";
   tab.style.pointerEvents="auto";
