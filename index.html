@@ -31,7 +31,18 @@
 <section id="results" class="results">
 <div class="section-head result-head"><div><div class="eyebrow">02 / INVESTIGATION RESULTS</div><h2>Complaint overview</h2></div><div id="periodLabel" class="period">Menunggu analisa</div></div>
 <div class="kpi-grid" id="kpiGrid"></div><section id="independentResults" class="hidden"></section>
-<nav class="tabs"><button class="tab active" data-tab="data" onclick="window.__telecomShowTab('data')">01&nbsp; Bad Data</button><!-- UFDR VoIP Media navigation removed; content is merged into WhatsApp VoIP Experience. --><button class="tab" data-tab="waexperience" onclick="window.__telecomShowTab('waexperience')">02&nbsp; WhatsApp VoIP Experience</button><button class="tab" data-tab="signal" onclick="window.__telecomShowTab('signal')">03&nbsp; Bad Signal</button><button class="tab" data-tab="gx" onclick="window.__telecomShowTab(&quot;gx&quot;)">04&nbsp; Gx</button><button class="tab" data-tab="gy" onclick="window.__telecomShowTab(&quot;gy&quot;)">05&nbsp; Gy</button><button class="tab" data-tab="appcorrelation" onclick="window.__telecomShowTab(&quot;appcorrelation&quot;)">06&nbsp; Application Correlation</button></nav>
+<nav class="tabs"><button class="tab active" data-tab="data" onclick="window.__telecomShowTab('data')">01&nbsp; Bad Data</button><!-- UFDR VoIP Media navigation removed; content is merged into WhatsApp VoIP Experience. --><button class="tab" data-tab="waexperience" onclick="window.__telecomShowTab('waexperience')">02&nbsp; WhatsApp VoIP Experience</button><button class="tab" data-tab="signal" onclick="window.__telecomShowTab('signal')">03&nbsp; Bad Signal</button><button class="tab" data-tab="gx" onclick="window.__telecomShowTab(&quot;gx&quot;)">04&nbsp; Gx</button><button class="tab" data-tab="gy" onclick="window.__telecomShowTab(&quot;gy&quot;)">05&nbsp; Gy</button><button class="tab" data-tab="appcorrelation" onclick="window.__telecomShowTab(&quot;appcorrelation&quot;)">06&nbsp; Application Correlation</button><button class="tab" data-tab="s1mme" onclick="window.__telecomShowTab(&quot;s1mme&quot;)">07&nbsp; S1 MME</button></nav>
+<section id="tab-s1mme" class="tabpage hidden">
+ <section class="panel" id="s1mmeDashboard">
+  <div class="pageintro"><div><div class="eyebrow">CORE NETWORK · S1 INTERFACE</div><h2>S1-MME Signaling & Attach Analysis</h2><p>Upload export S1-MME Excel untuk menghitung ulang procedure, success/failure, EMM cause, cell, eNodeB, MME, TAI, dan indikasi root cause berdasarkan data aktual.</p></div><span class="tag green">RAW-DRIVEN ANALYSIS</span></div>
+  <div class="upload-grid" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center">
+   <label class="upload-card" for="s1mmeFile" style="cursor:pointer"><strong>＋ Upload S1-MME Excel</strong><small id="s1mmeFileName">Pilih file .xlsx atau .xls untuk dianalisis</small><input id="s1mmeFile" type="file" accept=".xlsx,.xls" style="display:none"></label>
+   <button id="s1mmeAnalyzeBtn" type="button" disabled>ANALYZE S1-MME</button>
+  </div>
+  <div id="s1mmeStatus" class="notice" style="margin-top:12px">Belum ada file S1-MME yang dimuat.</div>
+  <div id="s1mmeOutput" style="margin-top:16px"><div class="notice">Hasil analisis akan muncul di sini setelah file di-upload.</div></div>
+ </section>
+</section>
 <section id="tab-appcorrelation" class="tabpage hidden">
 <section class="panel app-correlation-panel" id="applicationDynamicFindings">
  <div class="pageintro"><div><div class="eyebrow">LIVE REPORT · CURRENT UPLOADS</div><h2>Application Experience – Dynamic Integrated Analysis</h2><p>Seluruh angka, korelasi, validasi signaling, media, charging dan penilaian akan dihitung ulang dari file yang saat ini dimuat.</p></div><span class="tag green">LIVE · RAW-DRIVEN</span></div>
@@ -1262,4 +1273,87 @@ body.chart-expand-lock{overflow:hidden!important}
 <script src="gy.js?v=application-correlation-20261216"></script>
 <style id="roaming-combined-layout">.roaming-combined-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding-top:12px}.roaming-chart-item{min-width:0;border:1px solid #e2e8f0;border-radius:10px;padding:12px;background:#ffffff}.roaming-chart-item h3{margin:0 0 8px;color:#334155;font-size:13px;font-weight:700}.roaming-chart-item .chartbox{height:260px;min-width:0}@media(max-width:760px){.roaming-combined-grid{grid-template-columns:1fr}.roaming-chart-item .chartbox{height:240px}}</style>
 <style id="qci-daily-traffic-style">.qci-daily-traffic{margin-top:14px;padding:12px 14px;border:1px solid #dbe4ee;border-radius:10px;background:#f8fafc}.qci-daily-heading{font-size:12px;font-weight:700;color:#334155;margin-bottom:10px}.qci-daily-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.qci-daily-item{display:flex;flex-direction:column;gap:6px;min-width:0;max-width:100%;box-sizing:border-box;padding:10px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;overflow:hidden}.qci-daily-item span{font-size:12px;line-height:1.45;color:#64748b;min-width:0;overflow-wrap:anywhere;word-break:break-word;white-space:normal}.qci-daily-item b{font-size:18px;color:#0f766e}.qci-daily-item small{font-size:10px;color:#94a3b8}@media(max-width:1100px){.qci-daily-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:700px){.qci-daily-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:440px){.qci-daily-grid{grid-template-columns:minmax(0,1fr)}}</style>
-<style id="app-correlation-style">#tab-appcorrelation .app-correlation-panel{margin-top:18px}#tab-appcorrelation .app-correlation-chart{height:300px;min-width:0}#tab-appcorrelation .kpi-grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}#tab-appcorrelation .tablewrap{overflow:auto}</style></body></html>
+<style id="app-correlation-style">#tab-appcorrelation .app-correlation-panel{margin-top:18px}#tab-appcorrelation .app-correlation-chart{height:300px;min-width:0}#tab-appcorrelation .kpi-grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}#tab-appcorrelation .tablewrap{overflow:auto}</style><script id="s1mme-dashboard-script">
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"—").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const norm=s=>String(s??"").toLowerCase().replace(/[^a-z0-9]/g,"");
+const fmt=n=>Number(n||0).toLocaleString("id-ID");
+const pct=(a,b)=>b?(100*a/b).toFixed(1)+"%":"—";
+let sourceRows=[],sourceName="",charts=[];
+function field(rows,names){if(!rows.length)return null;const keys=Object.keys(rows[0]);for(const n of names){const k=keys.find(x=>norm(x)===norm(n));if(k)return k}for(const n of names){const q=norm(n),k=keys.find(x=>norm(x).includes(q));if(k)return k}return null}
+function val(r,k){return k==null?"":String(r[k]??"").trim()}
+function timeVal(v){if(v==null||v==="")return null;const s=String(v).trim();let d=new Date(s.replace(" ","T"));if(!Number.isNaN(d.getTime()))return d.getTime();return null}
+function mask(v){const s=String(v||"");return s.length>7?s.slice(0,3)+"••••"+s.slice(-3):"••••"}
+function destroy(){charts.forEach(c=>{try{c.destroy()}catch(e){}});charts=[]}
+function chart(id,type,labels,datasets,opts){const el=$(id);if(!el||!window.Chart)return;charts.push(new Chart(el,{type,data:{labels,datasets},options:Object.assign({responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom"}},scales:type==="doughnut"?{}:{x:{ticks:{autoSkip:true,maxRotation:35},grid:{display:false}},y:{beginAtZero:true,ticks:{precision:0}}}},opts||{})}))}
+function table(headers,rows){return '<div class="tablewrap"><table><thead><tr>'+headers.map(x=>'<th>'+esc(x)+'</th>').join("")+'</tr></thead><tbody>'+(rows.length?rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join("")+'</tr>').join(""):'<tr><td colspan="'+headers.length+'" class="empty">No records available</td></tr>')+'</tbody></table></div>'}
+function analyze(rows){
+ const k={
+  start:field(rows,["Start Time"]),end:field(rows,["End Time"]),proc:field(rows,["Procedure Type"]),status:field(rows,["Procedure Status"]),
+  enb:field(rows,["eNodeB Name","ENodeB Name"]),cell:field(rows,["Cell Name"]),mme:field(rows,["MME Name"]),imsi:field(rows,["IMSI"]),apn:field(rows,["APN"]),
+  tai:field(rows,["RAI/TAI","TAI"]),emm:field(rows,["EMM Cause"]),s1ap:field(rows,["S1AP Cause"]),model:field(rows,["Device Model"]),brand:field(rows,["Device Brand"]),
+  relCause:field(rows,["First Release Failure Cause"]),relType:field(rows,["First Release Failure Cause Type"]),esm:field(rows,["UE ESM Cause","Network ESM Cause"]),rat:field(rows,["Radio Access Type"])
+ };
+ const records=rows.map((r,i)=>({r,i,t:timeVal(val(r,k.start)),proc:val(r,k.proc)||"Unknown",status:val(r,k.status)||"Unknown",cell:val(r,k.cell)||"Unknown",enb:val(r,k.enb)||"Unknown",mme:val(r,k.mme)||"Unknown",tai:val(r,k.tai)||"Unknown",emm:val(r,k.emm)||"",s1ap:val(r,k.s1ap)||"",imsi:val(r,k.imsi),model:val(r,k.model),brand:val(r,k.brand)}));
+ const fail=x=>/fail|reject|unsuccess|timeout|abnormal/i.test(x.status),success=x=>/^success$/i.test(x.status);
+ const failures=records.filter(fail),successes=records.filter(success),attach=records.filter(x=>/attach/i.test(x.proc)),attachFail=attach.filter(fail),attachSuccess=attach.filter(success);
+ const group=(arr,fn)=>{const m=new Map();arr.forEach(x=>{const key=fn(x)||"Unknown";m.set(key,(m.get(key)||0)+1)});return [...m.entries()].sort((a,b)=>b[1]-a[1])};
+ const emmLabel=x=>{const s=x.emm.trim();return s&&s!=="--"?s:"Not populated"};
+ const emmGroups=group(attachFail,emmLabel);
+ const procGroups=group(records,x=>x.proc),statusGroups=group(records,x=>x.status),cellGroups=group(attachFail,x=>x.cell),enbGroups=group(attachFail,x=>x.enb),mmeGroups=group(attachFail,x=>x.mme),taiGroups=group(attachFail,x=>x.tai);
+ const hours=group(records.filter(x=>x.t),x=>{const d=new Date(x.t);return d.toISOString().slice(0,13)+":00"});
+ const dates=records.map(x=>x.t).filter(Boolean).sort((a,b)=>a-b);
+ const imsis=[...new Set(attachFail.map(x=>x.imsi).filter(Boolean))],models=group(attachFail,x=>[x.brand,x.model].filter(Boolean).join(" ")||"Not recorded");
+ return {k,records,failures,successes,attach,attachFail,attachSuccess,emmGroups,procGroups,statusGroups,cellGroups,enbGroups,mmeGroups,taiGroups,hours,dates,imsis,models};
+}
+function render(d){
+ destroy();const total=d.records.length,failed=d.failures.length,success=d.successes.length,ar=d.attach.length,af=d.attachFail.length;
+ const topCause=d.emmGroups[0],topCell=d.cellGroups[0],topMme=d.mmeGroups[0];
+ const start=d.dates.length?new Date(d.dates[0]).toLocaleString("id-ID"):"Not available",end=d.dates.length?new Date(d.dates[d.dates.length-1]).toLocaleString("id-ID"):"Not available";
+ let html='<div class="notice"><b>Source:</b> '+esc(sourceName)+' · '+fmt(total)+' records · '+esc(start)+' – '+esc(end)+'. Analysis uses uploaded rows only; absent fields are not inferred.</div>';
+ html+='<div class="kpi-grid">'+[
+  ["TOTAL RECORDS",fmt(total)],["SUCCESS",fmt(success)+" ("+pct(success,total)+")"],["FAILURE",fmt(failed)+" ("+pct(failed,total)+")"],["ATTACH FAILURE",fmt(af)],["ATTACH SUCCESS",fmt(d.attachSuccess.length)],["ATTACH FAILURE RATE",pct(af,ar)]
+ ].map(x=>'<div class="kpi-card"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join("")+'</div>';
+ html+='<div class="assessment-grid" style="margin-top:16px"><article class="panel"><h3>Executive summary</h3><p>'+ (af?fmt(af)+' Attach failure record(s) detected from '+fmt(ar)+' Attach procedure record(s), giving an Attach failure ratio of '+pct(af,ar)+'. ':'No Attach failure was identified in the loaded records. ')+(topCause?'Most frequent EMM cause: '+esc(topCause[0])+' ('+fmt(topCause[1])+' records). ':'')+(topCell?'Highest affected cell: '+esc(topCell[0])+' ('+fmt(topCell[1])+' Attach failure records).':'')+'</p></article><article class="panel"><h3>Root cause assessment</h3><p>'+(topCause?'The leading EMM cause is '+esc(topCause[0])+'. This indicates the network-side rejection reason recorded by the source, but does not alone prove whether the origin is HSS subscription, MME policy, PLMN/TAI configuration, or UE behavior.':'No populated EMM cause is available in Attach failure records.')+'</p></article><article class="panel"><h3>Evidence limitation</h3><p>Use S1AP Cause, First Release Failure Cause, ESM Cause, and correlated MME/HSS signaling to confirm the failure point. Missing or “--” fields are treated as unavailable evidence, not as zero or success.</p></article></div>';
+ html+='<div class="chartgrid" style="margin-top:16px"><article class="panel"><div class="paneltitle">Procedure distribution</div><div style="height:280px"><canvas id="s1mmeProcChart"></canvas></div></article><article class="panel"><div class="paneltitle">Overall procedure status</div><div style="height:280px"><canvas id="s1mmeStatusChart"></canvas></div></article><article class="panel"><div class="paneltitle">Attach failure by EMM cause</div><div style="height:280px"><canvas id="s1mmeCauseChart"></canvas></div></article><article class="panel"><div class="paneltitle">Attach failures by hour</div><div style="height:280px"><canvas id="s1mmeHourChart"></canvas></div></article><article class="panel"><div class="paneltitle">Top affected cells</div><div style="height:300px"><canvas id="s1mmeCellChart"></canvas></div></article><article class="panel"><div class="paneltitle">Attach failure by MME</div><div style="height:280px"><canvas id="s1mmeMmeChart"></canvas></div></article></div>';
+ html+='<article class="panel" style="margin-top:16px"><div class="paneltitle">Procedure and status breakdown</div>'+table(["Procedure","Records"],d.procGroups.map(x=>x)) +table(["Status","Records"],d.statusGroups.map(x=>x))+'</article>';
+ html+='<article class="panel" style="margin-top:16px"><div class="paneltitle">Attach failure cause analysis</div>'+table(["EMM Cause","Count","Share of Attach failures"],d.emmGroups.map(x=>[x[0],fmt(x[1]),pct(x[1],af)]))+'</article>';
+ html+='<article class="panel" style="margin-top:16px"><div class="paneltitle">Affected network elements</div><h4>eNodeB</h4>'+table(["eNodeB","Attach failures"],d.enbGroups.map(x=>x))+'<h4>Cell</h4>'+table(["Cell","Attach failures"],d.cellGroups.map(x=>x))+'<h4>MME</h4>'+table(["MME","Attach failures"],d.mmeGroups.map(x=>x))+'<h4>RAI / TAI</h4>'+table(["RAI / TAI","Attach failures"],d.taiGroups.map(x=>x))+'</article>';
+ html+='<article class="panel" style="margin-top:16px"><div class="paneltitle">Subscriber and device context</div><p>Unique IMSI in Attach failures: <b>'+fmt(d.imsis.length)+'</b> · Device models recorded: '+esc(d.models.map(x=>x[0]+' ('+x[1]+')').join('; ')||"Not available")+'.</p><p>IMSI is masked in event detail for privacy. Subscriber counts are based only on populated IMSI values.</p></article>';
+ const detail=d.attachFail.slice().sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,500);
+ html+='<article class="panel" style="margin-top:16px"><div class="paneltitle">Attach failure event details <small>Latest 500 records; IMSI masked</small></div>'+table(["Start Time","eNodeB","Cell","MME","RAI/TAI","EMM Cause","S1AP Cause","First Release Failure Cause","IMSI"],detail.map(x=>[val(x.r,d.k.start),x.enb,x.cell,x.mme,x.tai,x.emm||"—",x.s1ap||"—",val(x.r,d.k.relCause)||"—",mask(x.imsi)]))+'</article>';
+ html+='<article class="panel" style="margin-top:16px"><div class="paneltitle">Engineering root cause hypotheses & validation plan</div><ol><li><b>PLMN / subscriber authorization:</b> inspect HSS EPS subscription, ODB, roaming/PLMN restrictions, and forbidden PLMN/TAI status when EMM cause indicates an access restriction.</li><li><b>Tracking Area eligibility:</b> compare broadcast PLMN/TAC, MME served TAI list, and subscriber regional restrictions for affected cells.</li><li><b>MME–HSS signaling:</b> correlate AIR/AIA and ULR/ULA results with the same timestamp and subscriber context.</li><li><b>RAN configuration:</b> verify TAC/TAI and PLMN consistency across affected eNodeB/cells; do not infer RF degradation from EMM cause alone.</li><li><b>Radio / S1 transport:</b> evaluate only if S1AP cause, release cause, RLF, or RF measurements provide direct supporting evidence.</li></ol><p><b>Recommended next step:</b> take one failed Attach transaction per dominant EMM cause and correlate NAS + S1AP + S6a signaling end-to-end.</p></article>';
+ $("s1mmeOutput").innerHTML=html;
+ const bar=(groups)=>({labels:groups.map(x=>x[0]),datasets:[{label:"Records",data:groups.map(x=>x[1])}]});
+ chart("s1mmeProcChart","bar",d.procGroups.map(x=>x[0]),[{label:"Records",data:d.procGroups.map(x=>x[1])}],{indexAxis:"y"});
+ chart("s1mmeStatusChart","doughnut",d.statusGroups.map(x=>x[0]),[{label:"Records",data:d.statusGroups.map(x=>x[1])}]);
+ chart("s1mmeCauseChart","bar",d.emmGroups.map(x=>x[0]),[{label:"Attach failures",data:d.emmGroups.map(x=>x[1])}],{indexAxis:"y"});
+ chart("s1mmeHourChart","line",d.hours.map(x=>x[0]),[{label:"Records",data:d.hours.map(x=>x[1]),tension:.2}]);
+ chart("s1mmeCellChart","bar",d.cellGroups.slice(0,12).map(x=>x[0]),[{label:"Attach failures",data:d.cellGroups.slice(0,12).map(x=>x[1])}],{indexAxis:"y"});
+ chart("s1mmeMmeChart","bar",d.mmeGroups.map(x=>x[0]),[{label:"Attach failures",data:d.mmeGroups.map(x=>x[1])}],{indexAxis:"y"});
+}
+async function load(){
+ const file=$("s1mmeFile").files[0];if(!file)return;
+ $("s1mmeFileName").textContent=file.name;$("s1mmeStatus").textContent="Membaca workbook dan mendeteksi sheet S1-MME…";
+ try{
+  if(!window.XLSX)throw new Error("Library XLSX belum termuat. Periksa koneksi lalu refresh dashboard.");
+  const data=await file.arrayBuffer(),wb=XLSX.read(data,{type:"array",cellDates:false});
+  let sheetName=wb.SheetNames.find(n=>norm(n)==="s1mme")||wb.SheetNames.find(n=>norm(n).includes("s1mme"))||wb.SheetNames.find(n=>/mme/i.test(n));
+  if(!sheetName)throw new Error("Sheet S1-MME tidak ditemukan. Pastikan file merupakan export S1-MME dengan header kolom.");
+  const ws=wb.Sheets[sheetName],json=XLSX.utils.sheet_to_json(ws,{defval:"",raw:false});
+  if(!json.length)throw new Error("Sheet S1-MME tidak memiliki data.");
+  const required=["Procedure Type","Procedure Status"];
+  if(!required.every(x=>field(json,[x])))throw new Error("Header Procedure Type / Procedure Status tidak ditemukan. Periksa struktur export.");
+  sourceRows=json;sourceName=file.name;
+  $("s1mmeStatus").textContent="File berhasil dibaca: "+fmt(json.length)+" records pada sheet "+sheetName+". Menjalankan analisis…";
+  render(analyze(json));
+  $("s1mmeStatus").textContent="Analisis selesai · "+fmt(json.length)+" records · "+file.name;
+ }catch(e){console.error("S1-MME analysis error",e);$("s1mmeStatus").textContent="Gagal menganalisis: "+e.message;}
+}
+$("s1mmeFile").addEventListener("change",load);
+$("s1mmeAnalyzeBtn").addEventListener("click",()=>{if(sourceRows.length)render(analyze(sourceRows))});
+const input=$("s1mmeFile");if(input){input.addEventListener("change",()=>{$("s1mmeAnalyzeBtn").disabled=!input.files.length})}
+})();
+</script></body></html>
