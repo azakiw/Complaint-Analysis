@@ -449,15 +449,20 @@ function renderIndependentPSBadSignal(rows){
   const p=n=>String(n).padStart(2,"0");
   return {timestamp:d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds()),cell,siteId};
  }).filter(x=>x&&x.timestamp&&x.cell&&x.siteId);
- const filterMarkup='<div class="serving-trend-filters" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 12px"><label style="font-size:12px;color:#64748b">Time<select data-serving-filter="time"><option value="">All time</option></select></label><label style="font-size:12px;color:#64748b">Site ID<select data-serving-filter="site"><option value="">All Site ID</option></select></label><label style="font-size:12px;color:#64748b">Cell Name<select data-serving-filter="cell"><option value="">All Cell</option></select></label></div>';
+ const filterMarkup='<div class="serving-trend-filters" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 12px"><label style="font-size:12px;color:#64748b">Time <small>(multi-select)</small><select multiple size="4" data-serving-filter="time" style="width:100%;min-height:92px"></select></label><label style="font-size:12px;color:#64748b">Site ID <small>(multi-select)</small><select multiple size="4" data-serving-filter="site" style="width:100%;min-height:92px"></select></label><label style="font-size:12px;color:#64748b">Cell Name <small>(multi-select)</small><select multiple size="4" data-serving-filter="cell" style="width:100%;min-height:92px"></select></label></div>';
  ["servingCellTrendChart","servingSiteTrendChart"].forEach(id=>{const c=document.getElementById(id);if(c&&c.parentElement&&!c.parentElement.parentElement.querySelector(".serving-trend-filters"))c.parentElement.insertAdjacentHTML("beforebegin",filterMarkup);});
- let servingFilterState={time:"",site:"",cell:""};
+ let servingFilterState={time:[],site:[],cell:[]};
  const filterSelects=[...document.querySelectorAll("#tab-signal .serving-trend-filters select[data-serving-filter]")];
- function optionList(select,values,allLabel,selected){const valid=values.includes(selected)?selected:"";select.innerHTML='<option value="">'+allLabel+'</option>'+values.map(v=>'<option value="'+esc(v).replace(/"/g,"&quot;")+'"'+(v===valid?' selected':'')+'>'+esc(v)+'</option>').join("");select.value=valid;}
+ function optionList(select,values,allLabel,selected){
+  const valid=selected.filter(v=>values.includes(v));
+  const options=[{value:"__ALL__",label:allLabel},...values.map(v=>({value:v,label:v}))];
+  select.innerHTML=options.map(o=>'<option value="'+esc(o.value).replace(/"/g,"&quot;")+'"'+((o.value==="__ALL__"?!valid.length:valid.includes(o.value))?' selected':'')+'>'+esc(o.label)+'</option>').join("");
+ }
  function syncServingFilters(){
-  const byTime=trendData.filter(r=>(!servingFilterState.site||r.siteId===servingFilterState.site)&&(!servingFilterState.cell||r.cell===servingFilterState.cell));
-  const bySite=trendData.filter(r=>(!servingFilterState.time||r.timestamp===servingFilterState.time)&&(!servingFilterState.cell||r.cell===servingFilterState.cell));
-  const byCell=trendData.filter(r=>(!servingFilterState.time||r.timestamp===servingFilterState.time)&&(!servingFilterState.site||r.siteId===servingFilterState.site));
+  const selected=(key,r)=>!servingFilterState[key].length||servingFilterState[key].includes(r[key==="time"?"timestamp":key==="site"?"siteId":"cell"]);
+  const byTime=trendData.filter(r=>selected("site",r)&&selected("cell",r));
+  const bySite=trendData.filter(r=>selected("time",r)&&selected("cell",r));
+  const byCell=trendData.filter(r=>selected("time",r)&&selected("site",r));
   filterSelects.forEach(sel=>{const k=sel.dataset.servingFilter,vals=k==="time"?[...new Set(byTime.map(r=>r.timestamp))].sort():k==="site"?[...new Set(bySite.map(r=>r.siteId))].sort():[...new Set(byCell.map(r=>r.cell))].sort();optionList(sel,vals,k==="time"?"All time":k==="site"?"All Site ID":"All Cell",servingFilterState[k]);});
  }
  function drawIndependentServingBar(canvasId,key,label,filteredRows){
@@ -468,8 +473,8 @@ function renderIndependentPSBadSignal(rows){
   const datasets=entities.map((name,i)=>({label:name,data:timestamps.map(t=>counts.has(t+"|"+name)?counts.get(t+"|"+name)/totals.get(t)*100:null),backgroundColor:i<palette.length?palette[i]:"hsl("+((i*137.508)%360)+",58%,48%)",borderColor:"#fff",borderWidth:.35,borderSkipped:false,categoryPercentage:.88,barPercentage:.96,maxBarThickness:26}));
   chart(canvasId,"bar",timestamps,datasets,{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{display:true,position:"bottom",labels:{color:"#64748b",boxWidth:10,boxHeight:10,font:{size:9},padding:10}},tooltip:{callbacks:{title:items=>items.length?items[0].label:"",label:c=>c.dataset.label+": "+(c.raw===null?"No record":c.raw.toFixed(1)+"%")}}},scales:{x:{stacked:true,offset:true,ticks:{color:"#64748b",autoSkip:false,maxRotation:90,minRotation:90,font:{size:8},padding:3},title:{display:true,text:"Raw timestamp"}},y:{stacked:true,beginAtZero:true,min:0,max:100,ticks:{stepSize:10,color:"#64748b",callback:v=>v+"%"},title:{display:true,text:"Record share (%)"}}}});
  }
- function renderServingTrendFilters(){const filtered=trendData.filter(r=>(!servingFilterState.time||r.timestamp===servingFilterState.time)&&(!servingFilterState.site||r.siteId===servingFilterState.site)&&(!servingFilterState.cell||r.cell===servingFilterState.cell));drawIndependentServingBar("servingCellTrendChart","cell","Serving Cell",filtered);drawIndependentServingBar("servingSiteTrendChart","siteId","Site ID",filtered);}
- filterSelects.forEach(sel=>sel.addEventListener("change",()=>{servingFilterState[sel.dataset.servingFilter]=sel.value;syncServingFilters();renderServingTrendFilters();}));
+ function renderServingTrendFilters(){const selected=(key,r)=>!servingFilterState[key].length||servingFilterState[key].includes(r[key==="time"?"timestamp":key==="site"?"siteId":"cell"]);const filtered=trendData.filter(r=>selected("time",r)&&selected("site",r)&&selected("cell",r));drawIndependentServingBar("servingCellTrendChart","cell","Serving Cell",filtered);drawIndependentServingBar("servingSiteTrendChart","siteId","Site ID",filtered);}
+ filterSelects.forEach(sel=>sel.addEventListener("change",()=>{const values=[...sel.selectedOptions].map(o=>o.value);servingFilterState[sel.dataset.servingFilter]=values.includes("__ALL__")?[]:values;syncServingFilters();renderServingTrendFilters();}));
  syncServingFilters();renderServingTrendFilters();
  const mob=analyzeMobility(rows);
  const draggingEvents=[...mob.hoFail,...mob.rlf,...mob.poorRF].filter((e,i,a)=>a.findIndex(x=>x.i===e.i)===i);
