@@ -438,7 +438,7 @@ function renderIndependentPSBadSignal(rows){
  const lostSort=Object.entries(lostBy).sort((a,b)=>b[1]-a[1]);
  chart("lostChart","bar",lostSort.map(x=>x[0]),[{label:"Cause 21",data:lostSort.map(x=>x[1]),backgroundColor:"#ff727c",borderRadius:4}],{indexAxis:"y",plugins:{legend:{display:false}}});
 
- // Serving Cell and Site ID trends use the exact timestamp from each raw PS record.
+ // Serving Cell and Site ID presence by exact timestamps found in raw PS records.
  const timeKey=findField(rows,["Start Time","Event Time","Timestamp","Time","Procedure Start Time"]);
  const cellKey=findField(rows,["Cell Name","Serving Cell Name","Last Cell Name","Serving Cell","Source Cell"]);
  const trendData=rows.map(r=>{
@@ -448,7 +448,6 @@ function renderIndependentPSBadSignal(rows){
   }
   if(!timeKey||Number.isNaN(d.getTime()))return null;
   const cell=String(cellKey?r[cellKey]??"":"").trim();
-  // Site ID is the first token before the underscore in the raw Cell Name.
   const siteId=cell?cell.split("_")[0]:"";
   const pad=n=>String(n).padStart(2,"0");
   const timestamp=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());
@@ -457,17 +456,40 @@ function renderIndependentPSBadSignal(rows){
  function drawIndependentServingBar(canvasId,key,label){
   const totals=countBy(trendData,r=>r[key]||"Unknown");
   const top=Object.entries(totals).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0]);
+  // X-axis categories are only exact timestamps present in the raw file; no generated intervals.
   const timestamps=[...new Set(trendData.map(x=>x.timestamp))].sort();
   if(!trendData.length||!top.length){
    const canvas=document.getElementById(canvasId);
    if(canvas&&canvas.parentElement)canvas.parentElement.innerHTML='<div class="notice">Chart '+label+' tidak dapat dibuat: kolom waktu / Cell Name tidak ditemukan atau nilainya kosong. Kolom tersedia: '+esc(Object.keys(rows[0]||{}).join(", "))+'</div>';
    return;
   }
-  const counts=new Map();
-  trendData.forEach(r=>{const k=r.timestamp+"|"+(r[key]||"Unknown");counts.set(k,(counts.get(k)||0)+1)});
+  const present=new Set(trendData.map(r=>r.timestamp+"|"+(r[key]||"Unknown")));
   const palette=["#0f9d9a","#4f83cc","#e6a23c","#8b6bb8","#d66b83","#58a66b","#5b9da8","#a17b54"];
-  const datasets=top.map((name,i)=>({label:name,data:timestamps.map(t=>counts.get(t+"|"+name)||0),backgroundColor:palette[i%palette.length],borderRadius:3,maxBarThickness:28}));
-  chart(canvasId,"bar",timestamps,datasets,{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{position:"bottom",labels:{color:"#64748b",boxWidth:10,font:{size:10}}},tooltip:{callbacks:{title:items=>items.length?items[0].label:"",label:c=>c.dataset.label+": "+c.parsed.y+" records"}}},scales:{x:{stacked:false,ticks:{color:"#64748b",autoSkip:true,maxRotation:45,minRotation:0},title:{display:true,text:"Raw timestamp"}},y:{beginAtZero:true,stacked:false,ticks:{precision:0,color:"#64748b"},title:{display:true,text:"Records"}}}});
+  const datasets=top.map((name,i)=>({
+   label:name,
+   data:timestamps.map(t=>present.has(t+"|"+name)?100:null),
+   backgroundColor:palette[i%palette.length],
+   borderColor:palette[i%palette.length],
+   borderRadius:3,
+   maxBarThickness:22,
+   categoryPercentage:0.82,
+   barPercentage:0.88
+  }));
+  chart(canvasId,"bar",timestamps,datasets,{
+   responsive:true,maintainAspectRatio:false,
+   interaction:{mode:"index",intersect:false},
+   plugins:{
+    legend:{position:"bottom",labels:{color:"#64748b",boxWidth:10,font:{size:10},padding:12}},
+    tooltip:{callbacks:{
+     title:items=>items.length?items[0].label:"",
+     label:c=>c.dataset.label+": "+(c.raw===null?"No record":"100% (record exists)")
+    }}
+   },
+   scales:{
+    x:{stacked:false,ticks:{color:"#64748b",autoSkip:true,maxTicksLimit:9,maxRotation:35,minRotation:25},title:{display:true,text:"Raw timestamp"}},
+    y:{beginAtZero:true,min:0,max:100,ticks:{stepSize:20,color:"#64748b",callback:v=>v+"%"},title:{display:true,text:"Record presence (%)"}}
+   }
+  });
  }
  drawIndependentServingBar("servingCellTrendChart","cell","Serving Cell");
  drawIndependentServingBar("servingSiteTrendChart","siteId","Site ID");
