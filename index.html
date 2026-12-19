@@ -176,7 +176,7 @@
 <article class="panel"><div class="paneltitle">PS Session Query · Dynamic file review <small>Ringkasan selalu mengikuti file PS Session yang terakhir dianalisis</small></div><div id="psFileReview"><div class="notice">Upload PS Session Query lalu klik Analyze Complaint untuk menampilkan ringkasan dinamis.</div></div></article>
 <div class="pageintro"><div><div class="eyebrow">RADIO ACCESS / MOBILITY</div><h2>Bad Signal Analysis</h2><p>Radio connection loss, Attach failure, dan cell yang tercatat pada PS Signaling.</p></div><span class="tag red">CAUSE 21</span></div>
 <div class="chartgrid"><article class="panel"><div class="paneltitle">Signaling procedure status <small>PS Session Query</small></div><div class="chartbox"><canvas id="signalChart"></canvas></div></article><article class="panel"><div class="paneltitle">Radio connection lost by site <small>Cause 21 occurrences</small></div><div class="chartbox"><canvas id="lostChart"></canvas></div></article></div>
-<div class="chartgrid"><article class="panel"><div class="paneltitle">Serving Cell trend <small>PS Session Query · hourly record distribution by serving cell</small></div><div class="chartbox"><canvas id="servingCellTrendChart"></canvas></div></article><article class="panel"><div class="paneltitle">Site ID trend <small>PS Session Query · hourly record distribution by serving site or site identifier</small></div><div class="chartbox"><canvas id="servingSiteTrendChart"></canvas></div></article></div>
+<div class="chartgrid"><article class="panel"><div class="paneltitle">Serving Cell trend <small>PS Session Query · 100% stacked distribution by raw timestamp and serving cell</small></div><div class="chartbox"><canvas id="servingCellTrendChart"></canvas></div></article><article class="panel"><div class="paneltitle">Site ID trend <small>PS Session Query · 100% stacked distribution by raw timestamp and Site ID</small></div><div class="chartbox"><canvas id="servingSiteTrendChart"></canvas></div></article></div>
 <div class="chartgrid"><article class="panel"><div class="paneltitle">Ping-Pong Handover Detection <small>Serving cell A → B → A within 5 minutes per UE</small></div><div id="pingpongMetrics" class="voip-metrics"></div><div class="chartbox"><canvas id="pingpongChart"></canvas></div></article><article class="panel"><div class="paneltitle">Dragging / Mobility Degradation <small>RF quality, repeated handover failure and radio-link-loss indicators</small></div><div id="draggingMetrics" class="voip-metrics"></div><div class="notice"><b>Classification</b><span>Dragging is treated as suspected only when RF degradation or mobility instability is present. A definitive dragging diagnosis requires time-aligned UE location/speed or drive-test data plus serving/neighbor cell RF measurements.</span></div></article></div>
 <article class="panel"><div class="paneltitle">Ping-pong handover event detail <small>Serving cell A → B → A within 5 minutes for the same UE</small></div><div id="mobilityStatus" class="mapnote"></div><div class="tablewrap"><table id="mobilityTable"><thead><tr><th>Time</th><th>UE key</th><th>Previous cell</th><th>Intermediate cell</th><th>Return cell</th><th>Duration</th><th>Classification</th><th>Evidence</th></tr></thead><tbody></tbody></table></div></article>
 <article class="panel"><div class="paneltitle">Dragging / radio degradation event detail <small>RF threshold, RLF and handover failure indicators</small></div><div class="tablewrap"><table id="draggingTable"><thead><tr><th>Time</th><th>UE key</th><th>Serving cell</th><th>RSRP dBm</th><th>RSRQ dB</th><th>SINR dB</th><th>Procedure / Cause</th><th>Classification</th></tr></thead><tbody></tbody></table></div></article>
@@ -438,7 +438,7 @@ function renderIndependentPSBadSignal(rows){
  const lostSort=Object.entries(lostBy).sort((a,b)=>b[1]-a[1]);
  chart("lostChart","bar",lostSort.map(x=>x[0]),[{label:"Cause 21",data:lostSort.map(x=>x[1]),backgroundColor:"#ff727c",borderRadius:4}],{indexAxis:"y",plugins:{legend:{display:false}}});
 
- // Serving Cell and Site ID presence by exact timestamps found in raw PS records.
+ // 100% stacked trend: each raw timestamp is one column, split by serving cell / Site ID share.
  const timeKey=findField(rows,["Start Time","Event Time","Timestamp","Time","Procedure Start Time"]);
  const cellKey=findField(rows,["Cell Name","Serving Cell Name","Last Cell Name","Serving Cell","Source Cell"]);
  const trendData=rows.map(r=>{
@@ -454,40 +454,47 @@ function renderIndependentPSBadSignal(rows){
   return {timestamp,cell,siteId};
  }).filter(x=>x&&x.timestamp);
  function drawIndependentServingBar(canvasId,key,label){
-  const totals=countBy(trendData,r=>r[key]||"Unknown");
-  const top=Object.entries(totals).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0]);
-  // X-axis categories are only exact timestamps present in the raw file; no generated intervals.
   const timestamps=[...new Set(trendData.map(x=>x.timestamp))].sort();
-  if(!trendData.length||!top.length){
+  const entities=[...new Set(trendData.map(x=>x[key]).filter(Boolean))].sort();
+  if(!trendData.length||!entities.length){
    const canvas=document.getElementById(canvasId);
    if(canvas&&canvas.parentElement)canvas.parentElement.innerHTML='<div class="notice">Chart '+label+' tidak dapat dibuat: kolom waktu / Cell Name tidak ditemukan atau nilainya kosong. Kolom tersedia: '+esc(Object.keys(rows[0]||{}).join(", "))+'</div>';
    return;
   }
-  const present=new Set(trendData.map(r=>r.timestamp+"|"+(r[key]||"Unknown")));
-  const palette=["#0f9d9a","#4f83cc","#e6a23c","#8b6bb8","#d66b83","#58a66b","#5b9da8","#a17b54"];
-  const datasets=top.map((name,i)=>({
+  // Count records by exact raw timestamp and entity; convert each timestamp to a 100% composition.
+  const counts=new Map(),totals=new Map();
+  trendData.forEach(r=>{
+   const entity=r[key];if(!entity)return;
+   const k=r.timestamp+"|"+entity;
+   counts.set(k,(counts.get(k)||0)+1);
+   totals.set(r.timestamp,(totals.get(r.timestamp)||0)+1);
+  });
+  const palette=["#176b87","#e87532","#287a36","#159bc2","#9b278f","#55a832","#173e50","#9b4a18","#164d2a","#087b8d","#6c236f","#3d8f24","#2b9fc4","#f09a62","#b5cf37","#d04c91","#4eaa79","#8d6aa8","#b56a3c","#5e9dba"];
+  const colorFor=i=>i<palette.length?palette[i]:"hsl("+((i*137.508)%360)+",58%,48%)";
+  const datasets=entities.map((name,i)=>({
    label:name,
-   data:timestamps.map(t=>present.has(t+"|"+name)?100:null),
-   backgroundColor:palette[i%palette.length],
-   borderColor:palette[i%palette.length],
-   borderRadius:3,
-   maxBarThickness:22,
-   categoryPercentage:0.82,
-   barPercentage:0.88
+   data:timestamps.map(t=>counts.has(t+"|"+name)?counts.get(t+"|"+name)/totals.get(t)*100:null),
+   backgroundColor:colorFor(i),
+   borderColor:"#ffffff",
+   borderWidth:0.35,
+   borderSkipped:false,
+   categoryPercentage:0.88,
+   barPercentage:0.96,
+   maxBarThickness:26
   }));
   chart(canvasId,"bar",timestamps,datasets,{
    responsive:true,maintainAspectRatio:false,
    interaction:{mode:"index",intersect:false},
    plugins:{
-    legend:{position:"bottom",labels:{color:"#64748b",boxWidth:10,font:{size:10},padding:12}},
+    legend:{display:true,position:"bottom",labels:{color:"#64748b",boxWidth:10,boxHeight:10,font:{size:9},padding:10}},
     tooltip:{callbacks:{
      title:items=>items.length?items[0].label:"",
-     label:c=>c.dataset.label+": "+(c.raw===null?"No record":"100% (record exists)")
+     label:c=>c.dataset.label+": "+(c.raw===null?"No record":c.raw.toFixed(1)+"% of records at this timestamp")
     }}
    },
    scales:{
-    x:{stacked:false,ticks:{color:"#64748b",autoSkip:true,maxTicksLimit:9,maxRotation:35,minRotation:25},title:{display:true,text:"Raw timestamp"}},
-    y:{beginAtZero:true,min:0,max:100,ticks:{stepSize:20,color:"#64748b",callback:v=>v+"%"},title:{display:true,text:"Record presence (%)"}}
+    x:{stacked:true,offset:true,ticks:{color:"#64748b",autoSkip:false,maxRotation:90,minRotation:90,font:{size:8},padding:3},title:{display:true,text:"Raw timestamp"}},
+    y:{stacked:true,beginAtZero:true,min:0,max:100,ticks:{stepSize:10,color:"#64748b",callback:v=>v+"%"},title:{display:true,text:"Record share (%)"}}
    }
   });
  }
