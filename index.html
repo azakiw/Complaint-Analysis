@@ -176,7 +176,7 @@
 <article class="panel"><div class="paneltitle">PS Session Query · Dynamic file review <small>Ringkasan selalu mengikuti file PS Session yang terakhir dianalisis</small></div><div id="psFileReview"><div class="notice">Upload PS Session Query lalu klik Analyze Complaint untuk menampilkan ringkasan dinamis.</div></div></article>
 <div class="pageintro"><div><div class="eyebrow">RADIO ACCESS / MOBILITY</div><h2>Bad Signal Analysis</h2><p>Radio connection loss, Attach failure, dan cell yang tercatat pada PS Signaling.</p></div><span class="tag red">CAUSE 21</span></div>
 <div class="chartgrid"><article class="panel"><div class="paneltitle">Signaling procedure status <small>PS Session Query</small></div><div class="chartbox"><canvas id="signalChart"></canvas></div></article><article class="panel"><div class="paneltitle">Radio connection lost by site <small>Cause 21 occurrences</small></div><div class="chartbox"><canvas id="lostChart"></canvas></div></article></div>
-<div class="chartgrid"><article class="panel"><div class="paneltitle">Serving Cell trend <small>PS Session Query · hourly record distribution by serving cell</small></div><div class="chartbox"><canvas id="servingCellTrendChart"></canvas></div></article><article class="panel"><div class="paneltitle">Serving Site / Site ID trend <small>PS Session Query · hourly record distribution by serving site or site identifier</small></div><div class="chartbox"><canvas id="servingSiteTrendChart"></canvas></div></article></div>
+<div class="chartgrid"><article class="panel"><div class="paneltitle">Serving Cell trend <small>PS Session Query · hourly record distribution by serving cell</small></div><div class="chartbox"><canvas id="servingCellTrendChart"></canvas></div></article><article class="panel"><div class="paneltitle">Site ID trend <small>PS Session Query · hourly record distribution by serving site or site identifier</small></div><div class="chartbox"><canvas id="servingSiteTrendChart"></canvas></div></article></div>
 <div class="chartgrid"><article class="panel"><div class="paneltitle">Ping-Pong Handover Detection <small>Serving cell A → B → A within 5 minutes per UE</small></div><div id="pingpongMetrics" class="voip-metrics"></div><div class="chartbox"><canvas id="pingpongChart"></canvas></div></article><article class="panel"><div class="paneltitle">Dragging / Mobility Degradation <small>RF quality, repeated handover failure and radio-link-loss indicators</small></div><div id="draggingMetrics" class="voip-metrics"></div><div class="notice"><b>Classification</b><span>Dragging is treated as suspected only when RF degradation or mobility instability is present. A definitive dragging diagnosis requires time-aligned UE location/speed or drive-test data plus serving/neighbor cell RF measurements.</span></div></article></div>
 <article class="panel"><div class="paneltitle">Ping-pong handover event detail <small>Serving cell A → B → A within 5 minutes for the same UE</small></div><div id="mobilityStatus" class="mapnote"></div><div class="tablewrap"><table id="mobilityTable"><thead><tr><th>Time</th><th>UE key</th><th>Previous cell</th><th>Intermediate cell</th><th>Return cell</th><th>Duration</th><th>Classification</th><th>Evidence</th></tr></thead><tbody></tbody></table></div></article>
 <article class="panel"><div class="paneltitle">Dragging / radio degradation event detail <small>RF threshold, RLF and handover failure indicators</small></div><div class="tablewrap"><table id="draggingTable"><thead><tr><th>Time</th><th>UE key</th><th>Serving cell</th><th>RSRP dBm</th><th>RSRQ dB</th><th>SINR dB</th><th>Procedure / Cause</th><th>Classification</th></tr></thead><tbody></tbody></table></div></article>
@@ -438,38 +438,39 @@ function renderIndependentPSBadSignal(rows){
  const lostSort=Object.entries(lostBy).sort((a,b)=>b[1]-a[1]);
  chart("lostChart","bar",lostSort.map(x=>x[0]),[{label:"Cause 21",data:lostSort.map(x=>x[1]),backgroundColor:"#ff727c",borderRadius:4}],{indexAxis:"y",plugins:{legend:{display:false}}});
 
- // Serving Cell and Serving Site hourly distribution (independent PS upload).
+ // Serving Cell and Site ID trends use the exact timestamp from each raw PS record.
  const timeKey=findField(rows,["Start Time","Event Time","Timestamp","Time","Procedure Start Time"]);
  const cellKey=findField(rows,["Cell Name","Serving Cell Name","Last Cell Name","Serving Cell","Source Cell"]);
- const siteKey=findField(rows,["Site ID","Site Id","Site Name","Serving Site","eNodeB Name","ENodeB Name","BTS Name"]);
  const trendData=rows.map(r=>{
-  const raw=timeKey?r[timeKey]:null;let d=raw instanceof Date?raw:new Date(String(raw??"").trim().replace(" ","T"));
+  const raw=timeKey?r[timeKey]:null;let d=raw instanceof Date?new Date(raw.getTime()):new Date(String(raw??"").trim().replace(" ","T"));
   if(Number.isNaN(d.getTime())&&raw!==null&&raw!==""&&Number.isFinite(Number(raw))){
    const n=Number(raw);d=n>1e12?new Date(n):n>1e9?new Date(n*1000):new Date(Date.UTC(1899,11,30)+n*86400000);
   }
   if(!timeKey||Number.isNaN(d.getTime()))return null;
   const cell=String(cellKey?r[cellKey]??"":"").trim();
-  let site=String(siteKey?r[siteKey]??"":"").trim();
-  if(!site||site==="—")site=cell?cell.split("_").slice(0,-2).join("_")||cell:"";
-  return {hour:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+" "+String(d.getHours()).padStart(2,"0")+":00",cell,site};
- }).filter(x=>x&&x.hour);
+  // Site ID is the first token before the underscore in the raw Cell Name.
+  const siteId=cell?cell.split("_")[0]:"";
+  const pad=n=>String(n).padStart(2,"0");
+  const timestamp=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());
+  return {timestamp,cell,siteId};
+ }).filter(x=>x&&x.timestamp);
  function drawIndependentServingBar(canvasId,key,label){
   const totals=countBy(trendData,r=>r[key]||"Unknown");
   const top=Object.entries(totals).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0]);
-  const hours=[...new Set(trendData.map(x=>x.hour))].sort();
+  const timestamps=[...new Set(trendData.map(x=>x.timestamp))].sort();
   if(!trendData.length||!top.length){
    const canvas=document.getElementById(canvasId);
-   if(canvas&&canvas.parentElement)canvas.parentElement.innerHTML='<div class="notice">Chart '+label+' tidak dapat dibuat: kolom waktu / serving tidak ditemukan atau nilainya kosong. Kolom tersedia: '+esc(Object.keys(rows[0]||{}).join(", "))+'</div>';
+   if(canvas&&canvas.parentElement)canvas.parentElement.innerHTML='<div class="notice">Chart '+label+' tidak dapat dibuat: kolom waktu / Cell Name tidak ditemukan atau nilainya kosong. Kolom tersedia: '+esc(Object.keys(rows[0]||{}).join(", "))+'</div>';
    return;
   }
   const counts=new Map();
-  trendData.forEach(r=>{const k=r.hour+"|"+(r[key]||"Unknown");counts.set(k,(counts.get(k)||0)+1)});
+  trendData.forEach(r=>{const k=r.timestamp+"|"+(r[key]||"Unknown");counts.set(k,(counts.get(k)||0)+1)});
   const palette=["#0f9d9a","#4f83cc","#e6a23c","#8b6bb8","#d66b83","#58a66b","#5b9da8","#a17b54"];
-  const datasets=top.map((name,i)=>({label:name,data:hours.map(h=>counts.get(h+"|"+name)||0),backgroundColor:palette[i%palette.length],borderRadius:3,maxBarThickness:28}));
-  chart(canvasId,"bar",hours,datasets,{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{position:"bottom",labels:{color:"#64748b",boxWidth:10,font:{size:10}}},tooltip:{callbacks:{label:c=>c.dataset.label+": "+c.parsed.y+" records"}}},scales:{x:{stacked:false,ticks:{color:"#64748b",autoSkip:true,maxRotation:35},title:{display:true,text:"Time (hour)"}},y:{beginAtZero:true,stacked:false,ticks:{precision:0,color:"#64748b"},title:{display:true,text:"Records"}}}});
+  const datasets=top.map((name,i)=>({label:name,data:timestamps.map(t=>counts.get(t+"|"+name)||0),backgroundColor:palette[i%palette.length],borderRadius:3,maxBarThickness:28}));
+  chart(canvasId,"bar",timestamps,datasets,{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{position:"bottom",labels:{color:"#64748b",boxWidth:10,font:{size:10}}},tooltip:{callbacks:{title:items=>items.length?items[0].label:"",label:c=>c.dataset.label+": "+c.parsed.y+" records"}}},scales:{x:{stacked:false,ticks:{color:"#64748b",autoSkip:true,maxRotation:45,minRotation:0},title:{display:true,text:"Raw timestamp"}},y:{beginAtZero:true,stacked:false,ticks:{precision:0,color:"#64748b"},title:{display:true,text:"Records"}}}});
  }
  drawIndependentServingBar("servingCellTrendChart","cell","Serving Cell");
- drawIndependentServingBar("servingSiteTrendChart","site","Serving Site / Site ID");
+ drawIndependentServingBar("servingSiteTrendChart","siteId","Site ID");
  const mob=analyzeMobility(rows);
  const draggingEvents=[...mob.hoFail,...mob.rlf,...mob.poorRF].filter((e,i,a)=>a.findIndex(x=>x.i===e.i)===i);
  $("pingpongMetrics").innerHTML=[["Ping-pong sequences",fmt(mob.ping.length)],["UE identities available",mob.ueKey?"Yes":"No"],["UE groups evaluated",fmt(mob.groups)],["Detection window","≤5 minutes"]].map(x=>'<div class="metric-mini"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>').join("");
