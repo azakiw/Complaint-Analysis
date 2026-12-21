@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Telecom Complaint Intelligence</title>
-<link rel="stylesheet" href="style.css?v=20">
-<link rel="stylesheet" href="light-theme.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="light-theme.css?v=21">
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
@@ -14,7 +14,17 @@
 <script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <style id="serving-trend-filter-style">#tab-signal .serving-trend-filters{grid-template-columns:repeat(3,minmax(0,1fr))}#tab-signal .serving-trend-filters select{display:block;width:100%;min-width:0;margin-top:4px;padding:7px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#334155;font-size:12px}@media(max-width:700px){#tab-signal .serving-trend-filters{grid-template-columns:1fr}}</style></head>
 <body>
-<header class="topbar"><div class="brand"><div class="brandmark">RF</div><div><div class="brandtitle">TELECOM <b>INTELLIGENCE</b></div><div class="brandsub">CUSTOMER EXPERIENCE · NETWORK ASSURANCE</div></div></div><div class="topright"><span class="live-dot"></span> LOCAL ANALYSIS WORKSPACE <span class="version">v1.0</span></div></header>
+<header class="topbar"><div class="brand"><div class="brandmark" aria-hidden="true">CA</div><div><div class="brandtitle">TELECOM <b>COMPLAINT ANALYSIS</b></div><div class="brandsub">NETWORK INTELLIGENCE &amp; SERVICE EXPERIENCE INVESTIGATION</div></div></div><div class="topright"><span class="workspace-status"><i class="live-dot"></i> LOCAL WORKSPACE</span><span class="version">v1.1</span></div></header>
+<nav class="global-nav" aria-label="Main navigation" role="tablist">
+<button class="tab active" type="button" role="tab" aria-selected="true" data-tab="overview" onclick="window.__telecomShowTab('overview')"><span class="nav-icon">⌂</span>Overview</button>
+<button class="tab" type="button" role="tab" aria-selected="false" data-tab="data" onclick="window.__telecomShowTab('data')"><span class="nav-icon">▤</span>Bad Data</button>
+<button class="tab" type="button" role="tab" aria-selected="false" data-tab="waexperience" onclick="window.__telecomShowTab('waexperience')"><span class="nav-icon">◉</span>WhatsApp VoIP</button>
+<button class="tab" type="button" role="tab" aria-selected="false" data-tab="signal" onclick="window.__telecomShowTab('signal')"><span class="nav-icon">▥</span>Bad Signal (RF)</button>
+<button class="tab" type="button" role="tab" aria-selected="false" data-tab="gx" onclick="window.__telecomShowTab('gx')"><span class="nav-icon">◇</span>Gx</button>
+<button class="tab" type="button" role="tab" aria-selected="false" data-tab="gy" onclick="window.__telecomShowTab('gy')"><span class="nav-icon">◈</span>Gy</button>
+<button class="tab" type="button" role="tab" aria-selected="false" data-tab="appcorrelation" onclick="window.__telecomShowTab('appcorrelation')"><span class="nav-icon">⌘</span>Cross Analysis</button>
+<button class="tab" type="button" role="tab" aria-selected="false" data-tab="s1mme" onclick="window.__telecomShowTab('s1mme')"><span class="nav-icon">▣</span>S1-MME</button>
+</nav>
 <main class="wrap">
 <section class="hero"><div><div class="eyebrow">COMPLAINT INVESTIGATION / 3 DOMAINS</div><h1>Telecom Complaint<br><span>Analysis Dashboard</span></h1><p>Analisis terpisah untuk Bad Data Experience, WhatsApp VoIP, dan Bad Signal berdasarkan data Excel yang Anda upload.</p></div><div class="heroicon">⌁</div></section>
 <section class="upload-panel">
@@ -31,7 +41,7 @@
 <section id="results" class="results">
 <div class="section-head result-head"><div><div class="eyebrow">02 / INVESTIGATION RESULTS</div><h2>Complaint overview</h2></div><div id="periodLabel" class="period">Menunggu analisa</div></div>
 <div class="kpi-grid" id="kpiGrid"></div><section id="independentResults" class="hidden"></section>
-<nav class="tabs"><button class="tab active" data-tab="data" onclick="window.__telecomShowTab('data')">01&nbsp; Bad Data</button><!-- UFDR VoIP Media navigation removed; content is merged into WhatsApp VoIP Experience. --><button class="tab" data-tab="waexperience" onclick="window.__telecomShowTab('waexperience')">02&nbsp; WhatsApp VoIP Experience</button><button class="tab" data-tab="signal" onclick="window.__telecomShowTab('signal')">03&nbsp; Bad Signal</button><button class="tab" data-tab="gx" onclick="window.__telecomShowTab(&quot;gx&quot;)">04&nbsp; Gx</button><button class="tab" data-tab="gy" onclick="window.__telecomShowTab(&quot;gy&quot;)">05&nbsp; Gy</button><button class="tab" data-tab="appcorrelation" onclick="window.__telecomShowTab(&quot;appcorrelation&quot;)">06&nbsp; Application Correlation</button><button class="tab" data-tab="s1mme" onclick="window.__telecomShowTab(&quot;s1mme&quot;)">07&nbsp; S1 MME</button></nav>
+
 <section id="tab-s1mme" class="tabpage hidden">
  <section class="panel" id="s1mmeDashboard">
   <div class="pageintro"><div><div class="eyebrow">CORE NETWORK · S1 INTERFACE</div><h2>S1-MME Signaling & Attach Analysis</h2><p>Upload export S1-MME Excel untuk menghitung ulang procedure, success/failure, EMM cause, cell, eNodeB, MME, TAI, dan indikasi root cause berdasarkan data aktual.</p></div><span class="tag green">RAW-DRIVEN ANALYSIS</span></div>
@@ -128,8 +138,24 @@
  </article>
  <div class="notice"><b>Scope & limitations</b><span>Analisis ini hanya mencakup satu IMSI dan rentang data yang tersedia. LTE MR digunakan sebagai bukti RF serving-cell; Neighbor rows dan nilai N/A dikecualikan. Tidak ada file IMSI Trace terpisah pada batch ini. Skype tidak muncul pada AQ. Karena tidak ada capture RTP end-to-end/transport telemetry, sumber packet loss belum dapat diisolasi. Angka snapshot di atas tidak berubah otomatis ketika file lain diunggah; gunakan correlation timeline di atas untuk hasil korelasi dinamis dari file yang sedang dimuat.</span></div>
 </section>
-</div></section><section id="tab-data" class="tabpage">
-<div class="pageintro"><div><div class="eyebrow">APPLICATION / DATA SESSION</div><h2>Bad Data Experience</h2><p>Bad data hanya dihitung dari SQI 1 dan SQI 2. Trend menampilkan nilai SQI terhadap waktu.</p></div><span class="tag amber">SQI 1–2</span></div>
+</div></section>
+<section id="tab-overview" class="tabpage overview-page">
+<div class="pageintro overview-heading"><div><div class="eyebrow">NETWORK ASSURANCE / INVESTIGATION WORKSPACE</div><h2>Investigation Overview</h2><p>Central workspace untuk memulai analisis, memantau kesiapan data, dan membuka domain investigasi.</p></div><span class="tag green">LOCAL · PRIVATE PROCESSING</span></div>
+<div class="overview-welcome panel"><div><div class="eyebrow">GET STARTED</div><h3>Complaint investigation workspace</h3><p>Upload source files di bagian atas untuk menjalankan analisis. Data diproses di browser dan tidak dikirim ke server.</p></div><div class="overview-welcome-mark">CA</div></div>
+<div class="overview-section-head"><div><div class="eyebrow">INVESTIGATION DOMAINS</div><h3>Explore analysis modules</h3></div><span class="muted">Pilih modul untuk membuka detail analisis</span></div>
+<div class="overview-module-grid">
+<button type="button" class="overview-module" onclick="window.__telecomShowTab('data')"><span class="overview-module-icon">▤</span><span><b>Bad Data</b><small>SQI, application experience, RTT and data-session quality.</small></span><span class="overview-arrow">→</span></button>
+<button type="button" class="overview-module" onclick="window.__telecomShowTab('waexperience')"><span class="overview-module-icon">◉</span><span><b>WhatsApp VoIP</b><small>Media quality, jitter, packet loss and service continuity.</small></span><span class="overview-arrow">→</span></button>
+<button type="button" class="overview-module" onclick="window.__telecomShowTab('signal')"><span class="overview-module-icon">▥</span><span><b>Bad Signal (RF)</b><small>Serving cell, radio quality, mobility and UE lost evidence.</small></span><span class="overview-arrow">→</span></button>
+<button type="button" class="overview-module" onclick="window.__telecomShowTab('gx')"><span class="overview-module-icon">◇</span><span><b>Gx · Charging &amp; Policy</b><small>Diameter policy control, charging rules and roaming context.</small></span><span class="overview-arrow">→</span></button>
+<button type="button" class="overview-module" onclick="window.__telecomShowTab('gy')"><span class="overview-module-icon">◈</span><span><b>Gy · Online Charging</b><small>Credit control, transaction outcome and session integrity.</small></span><span class="overview-arrow">→</span></button>
+<button type="button" class="overview-module" onclick="window.__telecomShowTab('appcorrelation')"><span class="overview-module-icon">⌘</span><span><b>Cross Analysis</b><small>Correlate application, signaling, media and charging evidence.</small></span><span class="overview-arrow">→</span></button>
+<button type="button" class="overview-module" onclick="window.__telecomShowTab('s1mme')"><span class="overview-module-icon">▣</span><span><b>S1-MME</b><small>Attach, signaling procedure, cause code and core network events.</small></span><span class="overview-arrow">→</span></button>
+<button type="button" class="overview-module" onclick="window.__telecomShowTab('signal')"><span class="overview-module-icon">⌖</span><span><b>IMSI Trace &amp; RF Evidence</b><small>Deep-dive subscriber mobility and serving-cell measurements.</small></span><span class="overview-arrow">→</span></button>
+</div>
+<div class="overview-note"><span class="overview-note-icon">i</span><div><b>Analysis integrity</b><p>Setiap kesimpulan harus didukung evidence yang tersedia. Root cause, indikasi, dan hipotesis dibedakan agar korelasi tidak otomatis dianggap sebagai sebab-akibat.</p></div></div>
+</section>
+<section id="tab-data" class="tabpage hidden"><div class="pageintro"><div><div class="eyebrow">APPLICATION / DATA SESSION</div><h2>Bad Data Experience</h2><p>Bad data hanya dihitung dari SQI 1 dan SQI 2. Trend menampilkan nilai SQI terhadap waktu.</p></div><span class="tag amber">SQI 1–2</span></div>
 <article class="panel roaming-combined-panel"><div class="paneltitle">Roaming <small>Hourly distribution · 100% stacked · share of records</small></div><div class="roaming-combined-grid"><section class="roaming-chart-item"><h3>Roaming Operator</h3><div class="chartbox"><canvas id="badHourlyRoamingOperatorChart"></canvas></div></section><section class="roaming-chart-item"><h3>Roaming Country</h3><div class="chartbox"><canvas id="badHourlyRoamingCountryChart"></canvas></div></section><section class="roaming-chart-item"><h3>APN</h3><div class="chartbox"><canvas id="badHourlyApnChart"></canvas></div></section><section class="roaming-chart-item"><h3>Roaming Direction</h3><div class="chartbox"><canvas id="badHourlyRoamingDirectionChart"></canvas></div></section></div></article>
 <div class="chartgrid"><article class="panel"><div class="paneltitle">SQI distribution <small>All Assistance Quality records</small></div><div class="chartbox"><canvas id="sqiChart"></canvas></div><div id="sqiDistributionBreakdown" style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;padding:8px 4px 2px;font-size:12px;color:#64748b"></div></article><article class="panel"><div class="paneltitle">Bad transaction by application <small>SQI 1–2</small></div><div class="chartbox"><canvas id="appChart"></canvas></div></article></div>
 <article class="panel"><div class="paneltitle">SQI trend <small>X axis: SQI value · Y axis: time</small></div><div class="chartbox"><canvas id="sqiTrendChart"></canvas></div></article>
