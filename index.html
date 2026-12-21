@@ -53,10 +53,7 @@
 <section id="tab-s1mme" class="tabpage hidden">
  <section class="panel" id="s1mmeDashboard">
   <div class="pageintro"><div><div class="eyebrow">CORE NETWORK · S1 INTERFACE</div><h2>S1-MME Signaling & Attach Analysis</h2><p>Upload export S1-MME Excel untuk menghitung ulang procedure, success/failure, EMM cause, cell, eNodeB, MME, TAI, dan indikasi root cause berdasarkan data aktual.</p></div><span class="tag green">RAW-DRIVEN ANALYSIS</span></div>
-  <div class="upload-grid" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center">
-   <label class="upload-card" for="s1mmeFile" style="cursor:pointer"><strong>＋ Upload S1-MME Excel</strong><small id="s1mmeFileName">Pilih file .xlsx atau .xls untuk dianalisis</small><input id="s1mmeFile" type="file" accept=".xlsx,.xls" style="display:none"></label>
-   <button id="s1mmeAnalyzeBtn" type="button" disabled>ANALYZE S1-MME</button>
-  </div>
+  <div class="s1mme-run-row"><span>File S1-MME dipilih dari panel Upload source files di bagian atas.</span><button id="s1mmeAnalyzeBtn" type="button" disabled>ANALYZE S1-MME</button></div>
   <div id="s1mmeStatus" class="notice" style="margin-top:12px">Belum ada file S1-MME yang dimuat.</div>
   <div id="s1mmeOutput" style="margin-top:16px"><div class="notice">Hasil analisis akan muncul di sini setelah file di-upload.</div></div>
  </section>
