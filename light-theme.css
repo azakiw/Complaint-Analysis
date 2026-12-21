@@ -120,3 +120,24 @@ footer{border-top:1px solid #dce5ef;margin-top:28px;padding-top:16px;color:#7180
 @media(max-width:1100px){.overview-module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar{padding:0 20px}.global-nav{padding:0 16px}.wrap{padding-left:20px;padding-right:20px}}
 @media(max-width:700px){.topbar{height:68px;padding:0 13px}.brandmark{width:36px;height:36px}.brandtitle{font-size:11px}.brandsub{font-size:8px;letter-spacing:.2px}.workspace-status{font-size:0;padding:8px}.workspace-status .live-dot{margin:0}.global-nav{top:68px;min-height:49px;padding:0 8px}.global-nav .tab{padding:0 12px;font-size:11px}.wrap{padding:17px 12px 32px}.hero{padding:8px 2px 17px}.heroicon{display:none}.overview-heading{align-items:start;flex-direction:column}.overview-welcome{padding:17px;min-height:unset}.overview-welcome-mark{width:48px;height:48px}.overview-module-grid{grid-template-columns:1fr}.overview-module{min-height:84px}.overview-section-head{align-items:start;flex-direction:column}.upload-panel{padding:14px}.upload-grid{grid-template-columns:1fr}.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-color-scheme:dark){body{background:#f4f7fb;color:#172b4d}}
+
+
+/* Unified source upload area */
+.source-upload-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:8px}
+.source-upload-grid>.upload-card{position:relative;display:flex;align-items:center;gap:12px;min-width:0;min-height:106px;padding:15px 14px;background:#fbfdff;border:1px dashed #c5d4e2;border-radius:10px;color:#17365d;box-shadow:0 2px 7px rgba(16,42,67,.025);transition:border-color .16s,background .16s,box-shadow .16s}
+.source-upload-grid>.upload-card:hover{background:#f2f8ff;border-color:#72afe0;box-shadow:0 5px 14px rgba(0,120,212,.07)}
+.source-upload-grid .fileicon{flex:0 0 42px;display:grid;place-items:center;min-width:42px;min-height:42px;padding:7px;border:1px solid #cbdedc;border-radius:9px;background:#eef7f6;color:#17816e;font:650 10px 'DM Mono',monospace}
+.source-upload-grid .uploadtext{gap:5px;min-width:0}
+.source-upload-grid .uploadtext b{font:650 12px Inter,'Segoe UI',sans-serif;color:#17365d;line-height:1.35}
+.source-upload-grid .uploadtext small{font:10px/1.4 Inter,'Segoe UI',sans-serif;color:#64748b}
+.source-upload-grid .filename{display:block;max-width:100%;font:10px/1.4 'DM Mono',monospace;color:#687b91}
+.source-upload-grid .upload-action{flex:0 0 auto;color:#07858e;font-size:22px;font-weight:500}
+.source-upload-grid .upload-file-input,.source-upload-grid .ref-file-input{display:none!important}
+.source-upload-grid .tag.amber{display:inline-block;vertical-align:middle;margin-left:4px;font-size:9px}
+.upload-helper{margin:12px 2px 2px;color:#718096;font:10px/1.55 Inter,'Segoe UI',sans-serif}
+.legacy-location-status,.legacy-upload-status{display:none!important}
+.s1mme-run-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;color:#64748b;font-size:11px}
+.s1mme-run-row button{flex:0 0 auto}
+@media(max-width:1250px){.source-upload-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.source-upload-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.source-upload-grid{grid-template-columns:1fr}.source-upload-grid>.upload-card{min-height:88px}.s1mme-run-row{align-items:flex-start;flex-direction:column}}
