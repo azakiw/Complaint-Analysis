@@ -1435,4 +1435,41 @@ $("s1mmeFile").addEventListener("change",load);
 $("s1mmeAnalyzeBtn").addEventListener("click",()=>{if(sourceRows.length)render(analyze(sourceRows))});
 const input=$("s1mmeFile");if(input){input.addEventListener("change",()=>{$("s1mmeAnalyzeBtn").disabled=!input.files.length})}
 })();
-</script></body></html>
+</script>
+<script>
+/* Azure navigation interaction fix */
+(function () {
+  function showComplaintTab(name) {
+    var pages = document.querySelectorAll("main.wrap .tabpage");
+    var buttons = document.querySelectorAll(".global-nav [data-tab]");
+    var target = document.getElementById("tab-" + name);
+    if (!target) {
+      console.warn("Complaint Analysis: tab page not found:", name);
+      return;
+    }
+    pages.forEach(function (page) {
+      page.classList.toggle("hidden", page !== target);
+    });
+    buttons.forEach(function (button) {
+      var active = button.getAttribute("data-tab") === name;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    if (name !== "data" && typeof window.__telecomMapInvalidate === "function") {
+      window.setTimeout(window.__telecomMapInvalidate, 100);
+    }
+  }
+  window.__telecomShowTab = showComplaintTab;
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest && event.target.closest(".global-nav [data-tab]");
+    if (!button) return;
+    event.preventDefault();
+    showComplaintTab(button.getAttribute("data-tab"));
+  });
+  document.addEventListener("DOMContentLoaded", function () {
+    showComplaintTab("overview");
+  });
+  if (document.readyState !== "loading") showComplaintTab("overview");
+})();
+</script>
+</body></html>
