@@ -335,9 +335,18 @@ let dataStart;
 if(headerRow>=0)dataStart=headerRow+1;
 else{
 const sample=[];for(let rr=range.s.r;rr<=Math.min(range.e.r,range.s.r+2);rr++){const vals=[];for(let cc=range.s.c;cc<=Math.min(range.e.c,range.s.c+15);cc++){const cell=sh[XLSX.utils.encode_cell({r:rr,c:cc})];vals.push(cell?String(cell.v??""):"")}sample.push(vals.join(" | "))}
-const looksLikeMR=range.e.c-range.s.c+1>=17&&sample.join(" ").includes("EVENT_MR");
+const rowHasMRMarker=sample.join(" ").includes("EVENT_MR");
+let detectedDataRow=-1;
+for(let rr=range.s.r;rr<=Math.min(range.e.r,range.s.r+20);rr++){
+const vals=[];for(let cc=range.s.c;cc<=Math.min(range.e.c,range.s.c+23);cc++){const cell=sh[XLSX.utils.encode_cell({r:rr,c:cc})];vals.push(cell?String(cell.v??"").trim():"")}
+const isTimestamp=v=>/^\d{4}[-/]\d{1,2}[-/]\d{1,2}[ T]\d{1,2}:\d{2}:\d{2}/.test(String(v||""));
+const hasTime=isTimestamp(vals[3])&&isTimestamp(vals[5]);
+const isNrMr=/NR\s*NSA/i.test(vals[7]||"")&&/(serving\s*cell|neighbor|neighbour|beam)/i.test(vals[8]||"");
+if(vals.length>=17&&hasTime&&(isNrMr||rowHasMRMarker)){detectedDataRow=rr;break}
+}
+const looksLikeMR=range.e.c-range.s.c+1>=17&&(rowHasMRMarker||detectedDataRow>=0);
 if(!looksLikeMR){diagnostic.push(name+": "+sample.join(" || "));continue}
-headers=canonical;dataStart=range.s.r;
+headers=canonical;dataStart=detectedDataRow>=0?detectedDataRow:range.s.r;
 }
 const rows=[];
 for(let rr=dataStart;rr<=range.e.r;rr++){
