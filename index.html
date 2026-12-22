@@ -340,15 +340,17 @@ const rowHasMRMarker=sample.join(" ").includes("EVENT_MR");
 let detectedDataRow=-1;
 for(let rr=range.s.r;rr<=Math.min(range.e.r,range.s.r+20);rr++){
 const vals=[];for(let cc=range.s.c;cc<=Math.min(range.e.c,range.s.c+23);cc++){const cell=sh[XLSX.utils.encode_cell({r:rr,c:cc})];vals.push(cell?String(cell.v??"").trim():"")}
-const isTimestamp=v=>/^\d{4}[-/]\d{1,2}[-/]\d{1,2}[ T]\d{1,2}:\d{2}:\d{2}/.test(String(v||""));
-const offset=String(vals[0]??"").trim().toLowerCase()==="index"||(/^\d+$/.test(String(vals[0]??"").trim())&&isTimestamp(vals[4])&&isTimestamp(vals[6]))?1:0;
-const hasTime=isTimestamp(vals[3+offset])&&isTimestamp(vals[5+offset]);
-const isNrMr=/NR\s*NSA/i.test(vals[7+offset]||"")&&/(serving\s*cell|neighbor|neighbour|beam)/i.test(vals[8+offset]||vals[11+offset]||"");
-if(vals.length>=17+offset&&hasTime&&(isNrMr||rowHasMRMarker)){detectedDataRow=rr;break}
+const isTimestamp=v=>{if(v instanceof Date)return !isNaN(v.getTime());if(typeof v==="number")return v>20000&&v<100000;return /^\d{4}[-/]\d{1,2}[-/]\d{1,2}[ T]\d{1,2}:\d{2}:\d{2}/.test(String(v||""))};
+const isLeadingIndex=String(vals[0]??"").trim().toLowerCase()==="index"||(/^\d+$/.test(String(vals[0]??"").trim())&&/^\d{10,15}$/.test(String(vals[1]??"").trim()));
+const offset=isLeadingIndex?1:0;
+const network=String(vals[7+offset]??"").trim(),objectType=String(vals[8+offset]??"").trim();
+const hasTime=isTimestamp(vals[4+offset])||isTimestamp(vals[5+offset])||isTimestamp(vals[6+offset]);
+const isNrMr=/NR\s*NSA/i.test(network)&&/(serving\s*cell|neighbor|neighbour|beam)/i.test(objectType);
+if(vals.length>=17+offset&&isNrMr&&(hasTime||/^\d{10,15}$/.test(String(vals[1+offset]??"")))){detectedDataRow=rr;break}
 }
 const looksLikeMR=range.e.c-range.s.c+1>=17&&(rowHasMRMarker||detectedDataRow>=0);
 if(!looksLikeMR){diagnostic.push(name+": "+sample.join(" || "));continue}
-const firstData=[];if(detectedDataRow>=0){for(let cc=range.s.c;cc<=Math.min(range.e.c,range.s.c+24);cc++){const cell=sh[XLSX.utils.encode_cell({r:detectedDataRow,c:cc})];firstData.push(String(cell?cell.v??"":""))}}const hasLeadingIndex=String(firstData[0]??"").trim().toLowerCase()==="index"||(/^\d+$/.test(String(firstData[0]??"").trim())&&/^\d{4}[-/]\d{1,2}[-/]\d{1,2}[ T]\d{1,2}:\d{2}:\d{2}/.test(firstData[4]||""));const nrOffset=hasLeadingIndex?1:0;const isNRHeaderless=/NR\s*NSA/i.test(firstData[7+nrOffset]||"");headers=isNRHeaderless?(hasLeadingIndex?["index",...nrCanonical]:nrCanonical):canonical;dataStart=detectedDataRow>=0?detectedDataRow:range.s.r;
+const firstData=[];if(detectedDataRow>=0){for(let cc=range.s.c;cc<=Math.min(range.e.c,range.s.c+24);cc++){const cell=sh[XLSX.utils.encode_cell({r:detectedDataRow,c:cc})];firstData.push(cell?cell.v??"": "")}}const hasLeadingIndex=String(firstData[0]??"").trim().toLowerCase()==="index"||(/^\d+$/.test(String(firstData[0]??"").trim())&&/^\d{10,15}$/.test(String(firstData[1]??"").trim()));const nrOffset=hasLeadingIndex?1:0;const isNRHeaderless=/NR\s*NSA/i.test(String(firstData[7+nrOffset]??""))&&/(serving\s*cell|neighbor|neighbour|beam)/i.test(String(firstData[8+nrOffset]??""));headers=isNRHeaderless?(hasLeadingIndex?["index",...nrCanonical]:nrCanonical):canonical;dataStart=detectedDataRow>=0?detectedDataRow:range.s.r;
 }
 const rows=[];
 for(let rr=dataStart;rr<=range.e.r;rr++){
