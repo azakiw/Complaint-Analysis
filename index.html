@@ -376,7 +376,7 @@ if(!accessKey)throw new Error("Kolom Access Technology Type / RAT tidak ditemuka
 const norm=v=>String(v??"").trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
 const isLTE=v=>{const x=norm(v);return x==="EUTRAN"||x==="LTE"||x.startsWith("EUTRAN")};
 const isNR=v=>{const x=norm(v);return x==="NR"||x.startsWith("NRNSA")||x.startsWith("NRSA")||x.includes("5GNR")};
-const selected=rows.filter(r=>{if(rat==="4G")return isLTE(r[accessKey]);if(isNR(r[accessKey]))return true;const type=String(r[findField(rows,["Measurement Object Type"])]??"").trim();const hasSSB=["SSB-RSRP(dBm)","SSB-RSRQ(dB)","SSB-SINR(dB)"].some(k=>r[k]!==null&&r[k]!==undefined&&String(r[k]).trim()!==""&&!["n/a","na","n.a."].includes(String(r[k]).trim().toLowerCase()));return !String(r[accessKey]??"").trim()&&(/^(?:beam\\s*\\d+|neighbor|neighbour)/i.test(type))&&hasSSB;});
+const selected=rows.filter(r=>{if(rat==="4G")return isLTE(r[accessKey]);if(isNR(r[accessKey]))return true;const type=String(r[findField(rows,["Measurement Object Type"])]??"").trim();const isNrObject=/^(?:beam\s*\d+|neighbor\s*cell\s*\d*|neighbour\s*cell\s*\d*)$/i.test(type);const hasSSB=["SSB-RSRP(dBm)","SSB-RSRQ(dB)","SSB-SINR(dB)"].some(k=>r[k]!==null&&r[k]!==undefined&&String(r[k]).trim()!==""&&!["n/a","na","n.a."].includes(String(r[k]).trim().toLowerCase()));return !String(r[accessKey]??"").trim()&&isNrObject&&hasSSB;});
 if(!selected.length)throw new Error("Tidak ditemukan record "+rat+" pada kolom "+accessKey+". Pastikan file sesuai RAT.");
 return {rows:selected,accessKey,excluded:rows.length-selected.length,total:rows.length};
 }
