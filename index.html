@@ -330,7 +330,7 @@ let headerRow=-1,headers=[];
 for(let rr=range.s.r;rr<=Math.min(range.e.r,range.s.r+100);rr++){
 const vals=[];for(let cc=range.s.c;cc<=range.e.c;cc++){const cell=sh[XLSX.utils.encode_cell({r:rr,c:cc})];vals.push(cell?cell.v:null)}
 const keys=vals.map(norm),has=x=>keys.some(k=>k===x||k.includes(x));
-if(has("measurementobjecttype")&&has("measurementobject")&&has("userid")&&has("measurementtime")){headerRow=rr;headers=vals.map((v,i)=>String(v??"").trim()||"Column_"+(i+1));break}
+if(has("userid")&&has("measurementtime")&&(has("measurementobject")||has("network")||has("accesstechnologytype"))){headerRow=rr;headers=vals.map((v,i)=>String(v??"").trim()||"Column_"+(i+1));break}
 }
 let dataStart;
 if(headerRow>=0)dataStart=headerRow+1;
@@ -342,7 +342,7 @@ for(let rr=range.s.r;rr<=Math.min(range.e.r,range.s.r+20);rr++){
 const vals=[];for(let cc=range.s.c;cc<=Math.min(range.e.c,range.s.c+23);cc++){const cell=sh[XLSX.utils.encode_cell({r:rr,c:cc})];vals.push(cell?String(cell.v??"").trim():"")}
 const isTimestamp=v=>/^\d{4}[-/]\d{1,2}[-/]\d{1,2}[ T]\d{1,2}:\d{2}:\d{2}/.test(String(v||""));
 const hasTime=isTimestamp(vals[3])&&isTimestamp(vals[5]);
-const isNrMr=/NR\s*NSA/i.test(vals[7]||"")&&/(serving\s*cell|neighbor|neighbour|beam)/i.test(vals[8]||"");
+const isNrMr=/NR\s*NSA/i.test(vals[7]||"")&&/(serving\s*cell|neighbor|neighbour|beam)/i.test(vals[8]||vals[11]||"");
 if(vals.length>=17&&hasTime&&(isNrMr||rowHasMRMarker)){detectedDataRow=rr;break}
 }
 const looksLikeMR=range.e.c-range.s.c+1>=17&&(rowHasMRMarker||detectedDataRow>=0);
