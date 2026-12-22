@@ -320,6 +320,7 @@ const workerCode=String.raw`importScripts("https://cdn.jsdelivr.net/npm/xlsx@0.1
 self.onmessage=function(e){try{
 const wb=XLSX.read(e.data,{type:"array",cellDates:false,cellStyles:false});
 const canonical=["User ID","Combine","Call ID","Access Time","Release Time","Measurement Time","Measurement Report Type","Access Technology Type","Measurement Object Type","Latitude","Longitude","Measurement Object","EARFCN/ARFCN","PCI/P-SC/BSIC/PN","RSRP/RSCP/RSSI/Pilot Strength(dBm)","RSRQ/EcNo(dB)","DL SINR(dB)","UL DM RSRP(dBm)","UL DM SINR(dBm)","DL RANK","DL CQI(0)","TA","Outdoor/Indoor","Positioning Confidence"];
+const nrCanonical=["User ID","Combine","Call ID","Access Time","Release Time","Measurement Time","Measurement Report Type","Network","Measurement Object Type","Latitude","Longitude","Measurement Object","PCI/SSB ID","SSB-RSRP(dBm)","SSB-RSRQ(dB)","SSB-SINR(dB)","UL DM RSRP(dBm)","UL DM SINR(dBm)","TA","FREQ","Sites Distance(M)","Outdoor/Indoor","Positioning Confidence"];
 const norm=v=>String(v??"").replace(/^\\uFEFF/,"").replace(/[\\u00A0\\u200B]/g," ").toLowerCase().replace(/[^a-z0-9]/g,"");
 let chosen=null,diagnostic=[];
 for(const name of wb.SheetNames){
@@ -346,7 +347,7 @@ if(vals.length>=17&&hasTime&&(isNrMr||rowHasMRMarker)){detectedDataRow=rr;break}
 }
 const looksLikeMR=range.e.c-range.s.c+1>=17&&(rowHasMRMarker||detectedDataRow>=0);
 if(!looksLikeMR){diagnostic.push(name+": "+sample.join(" || "));continue}
-headers=canonical;dataStart=detectedDataRow>=0?detectedDataRow:range.s.r;
+const firstData=[];if(detectedDataRow>=0){for(let cc=range.s.c;cc<=Math.min(range.e.c,range.s.c+22);cc++){const cell=sh[XLSX.utils.encode_cell({r:detectedDataRow,c:cc})];firstData.push(String(cell?cell.v??"":""))}}const isNRHeaderless=/NR\\s*NSA/i.test(firstData[7]||"");headers=isNRHeaderless?nrCanonical:canonical;dataStart=detectedDataRow>=0?detectedDataRow:range.s.r;
 }
 const rows=[];
 for(let rr=dataStart;rr<=range.e.r;rr++){
@@ -370,7 +371,7 @@ window.__telecomUpload=function(el){const f=el&&el.files&&el.files[0];if(!f)retu
 if(window.__telecomPendingUploads){Object.keys(window.__telecomPendingUploads).forEach(id=>{const el=document.getElementById(id);const f=window.__telecomPendingUploads[id];if(el&&f)window.__telecomProcessUpload({id,files:[f]})});window.__telecomPendingUploads={}}
 function filterImsiRowsByRat(rows,rat){
 if(!Array.isArray(rows)||!rows.length)throw new Error("IMSI Trace tidak berisi record.");
-const accessKey=findField(rows,["Access Technology Type","RAT","Radio Access Technology"]);
+const accessKey=findField(rows,["Access Technology Type","Network","RAT","Radio Access Technology"]);
 if(!accessKey)throw new Error("Kolom Access Technology Type / RAT tidak ditemukan; pemisahan IMSI 4G dan 5G tidak dapat dipastikan.");
 const norm=v=>String(v??"").trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
 const isLTE=v=>{const x=norm(v);return x==="EUTRAN"||x==="LTE"||x.startsWith("EUTRAN")};
