@@ -391,7 +391,7 @@ const resolve=aliases=>{for(const alias of aliases){const hit=keys.find(k=>norm(
 const fields={rsrp:resolve(["SSB-RSRP(dBm)","SSB-RSRP"]),rsrq:resolve(["SSB-RSRQ(dB)","SSB-RSRQ"]),sinr:resolve(["SSB-SINR(dB)","SSB-SINR"])};
 const missing=Object.entries(fields).filter(([,k])=>!k).map(([k])=>k.toUpperCase());
 if(missing.length)throw new Error("Header SSB tidak ditemukan: "+missing.join(", ")+". Header RF terbaca: "+keys.filter(k=>/ssb|rsrp|rsrq|sinr/i.test(k)).join(" | "));
-const out=rows.map(r=>{const x={...r};x["SSB-RSRP(dBm)"]=r[fields.rsrp];x["SSB-RSRQ(dB)"]=r[fields.rsrq];x["SSB-SINR(dB)"]=r[fields.sinr];return x});
+const out=rows.map(r=>{const x={...r};x["SSB-RSRP(dBm)"]=r[fields.rsrp];x["SSB-RSRQ(dB)"]=r[fields.rsrq];x["SSB-SINR(dB)"]=r[fields.sinr];delete x["UL DM RSRP(dBm)"];delete x["UL DM SINR(dB)"];return x});
 const numeric=v=>{if(v===null||v===undefined)return false;const t=String(v).trim();return !!t&&Number.isFinite(Number(t))};
 const valid={rsrp:out.filter(r=>numeric(r["SSB-RSRP(dBm)"])).length,rsrq:out.filter(r=>numeric(r["SSB-RSRQ(dB)"])).length,sinr:out.filter(r=>numeric(r["SSB-SINR(dB)"])).length};
 return {rows:out,fields,valid,headers:keys.filter(k=>/ssb|rsrp|rsrq|sinr/i.test(k))};
