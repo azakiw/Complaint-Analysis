@@ -313,7 +313,22 @@ function rowsFromWorkbook(wb){
  return valid.length?valid[0].rows:(sheets.find(x=>x.rows.length)||{}).rows||[];
 }
 function firstNonEmptySheet(wb){for(const name of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{defval:null,raw:false});if(rows.length)return rows}return []}
-async function readFile(file){const buf=await file.arrayBuffer();const wb=XLSX.read(buf,{type:"array",cellDates:false});const detected=rowsFromWorkbook(wb);return detected.length?detected:firstNonEmptySheet(wb)}
+async function readFile(file){
+if(typeof Worker==="undefined"||typeof Blob==="undefined")throw new Error("Browser tidak mendukung background worker untuk membaca PS/AQ/UFDR. Gunakan Chrome versi terbaru.");
+if(file.size>300*1024*1024)throw new Error("Ukuran file melebihi batas 300 MB. Pecah file per periode atau worksheet.");
+const workerCode=String.raw`importScripts("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js");
+self.onmessage=function(e){try{
+const wb=XLSX.read(e.data,{type:"array",cellDates:false,cellStyles:false});
+const norm=k=>String(k??"").replace(/^\\uFEFF/,"").replace(/[\\u00A0\\u200B]/g," ").trim().toLowerCase().replace(/[^a-z0-9]/g,"");
+const sheets=wb.SheetNames.map(name=>{const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{defval:null,raw:false});const keys=rows.length?Object.keys(rows[0]).map(norm):[];const has=(...names)=>names.some(n=>keys.includes(norm(n)));const aqScore=[has("Start Time","Event Time","Transaction Time"),has("QCI","QoS Class Identifier"),has("Protocol Category","Protocol"),has("SQI","Assistance Quality Index"),has("RAT","Radio Access Technology"),has("Total Traffic(KB)","Total Traffic (KB)"),has("Client Side Round Trip Time (ms)"),has("Server Side Round Trip Time (ms)")].filter(Boolean).length;const generic=keys.filter(k=>["starttime","eventtime","timestamp","cellname","lastcellname","servingcell","imsi","supi","subscriberid","ueid","msisdn"].includes(k)).length;return {rows,aqScore,generic}});
+const aq=sheets.filter(x=>x.aqScore>=5).sort((a,b)=>b.aqScore-a.aqScore);
+const valid=sheets.filter(x=>x.rows.length&&x.generic>=1).sort((a,b)=>b.generic-a.generic);
+const chosen=aq.length?aq[0].rows:valid.length?valid[0].rows:(sheets.find(x=>x.rows.length)||{}).rows||[];
+self.postMessage({rows:chosen});
+}catch(err){self.postMessage({error:err&&err.message?err.message:String(err)})}};`;
+const blob=new Blob([workerCode],{type:"text/javascript"}),url=URL.createObjectURL(blob),buffer=await file.arrayBuffer();
+return await new Promise((resolve,reject)=>{const worker=new Worker(url);const done=()=>{worker.terminate();URL.revokeObjectURL(url)};worker.onmessage=e=>{done();if(e.data&&e.data.error)reject(new Error(e.data.error));else resolve(e.data.rows||[])};worker.onerror=e=>{done();reject(new Error("Background reader gagal: "+(e.message||"worker error")))};worker.postMessage(buffer,[buffer])})
+}
 async function readImsiFile(file){
 if(typeof Worker==="undefined"||typeof Blob==="undefined")throw new Error("Browser tidak mendukung background worker untuk membaca IMSI Trace. Gunakan Chrome versi terbaru.");
 if(file.size>300*1024*1024)throw new Error("Ukuran IMSI Trace melebihi batas 300 MB. Pecah file per periode atau per worksheet.");
