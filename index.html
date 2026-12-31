@@ -693,10 +693,12 @@ function renderBadDataExtraCharts(rows){
     const detailId="badRatMinuteDetail";
     if(canvas&&!document.getElementById(detailId))canvas.parentElement.insertAdjacentHTML("afterend",'<div id="'+detailId+'" class="qci-daily-traffic" style="display:none;margin-top:12px"></div>');
     if(instance){
-     instance.options.onClick=(evt,elements)=>{
-      const hit=elements&&elements.length?elements:instance.getElementsAtEventForMode(evt,"index",{intersect:false},true);
+     canvas.style.cursor="pointer";
+     const openRatMinute=(evt)=>{
+      const hit=instance.getElementsAtEventForMode(evt,"nearest",{intersect:false},true);
       if(!hit.length)return;
       const ix=hit[0].index,selectedHour=hours[ix],subset=records.filter(x=>x.h===selectedHour);
+      if(!selectedHour||!subset.length)return;
       const trafficKey=field(["Total Traffic (KB)","Total Traffic(KB)","Total Traffic KB","Total Traffic","Traffic (KB)","Traffic KB"]);
       if(!trafficKey){const box=document.getElementById(detailId);box.style.display="block";box.innerHTML='<div class="empty">Kolom Total Traffic (KB) tidak ditemukan pada RAW data.</div>';return;}
       const toTrafficKB=value=>{if(value===null||value===undefined||String(value).trim()==="")return null;let z=String(value).trim().replace(/\\s/g,"");const low=z.toLowerCase();if(z[0]==="-"||z==="—"||low==="n/a"||low==="na"||low==="null"||low==="undefined")return null;if(z.includes(",")&&z.includes(".")){z=z.lastIndexOf(",")>z.lastIndexOf(".")?z.replace(/\\./g,"").replace(",","."):z.replace(/,/g,"");}else if(z.includes(",")){z=z.replace(",",".");}const n=Number(z);return Number.isFinite(n)?n:null;};
@@ -710,6 +712,8 @@ function renderBadDataExtraCharts(rows){
       chart("badRatMinuteChart","bar",slots.map(slot=>[slot.minute,slot.name]),detailDs,{plugins:{legend:{position:"bottom",labels:{boxWidth:10}},tooltip:{callbacks:{title:items=>items.length?items[0].label[0]+" · "+items[0].label[1]:"",label:ctx=>ctx.dataset.label+": "+Number(ctx.parsed.y||0).toLocaleString("id-ID",{maximumFractionDigits:2})+" KB",footer:items=>"Total traffic: "+items.reduce((a,x)=>a+(x.parsed.y||0),0).toLocaleString("id-ID",{maximumFractionDigits:2})+" KB"}}},scales:{x:{stacked:false,offset:true,ticks:{maxTicksLimit:30,maxRotation:45},grid:{display:false},title:{display:true,text:"Time (RAW, per minute) · RAT"}},y:{stacked:false,beginAtZero:true,title:{display:true,text:"Total Traffic (KB)"},ticks:{precision:0}}},datasets:{bar:{barPercentage:1,categoryPercentage:1,borderSkipped:false}}});
       box.scrollIntoView({behavior:"smooth",block:"nearest"});
      };
+     instance.options.onClick=(evt)=>openRatMinute(evt);
+     canvas.onclick=evt=>openRatMinute(evt);
      instance.update();
     }
    }
